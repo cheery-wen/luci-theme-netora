@@ -1050,8 +1050,10 @@ td > table > tbody > tr > td,
 }
 
 /* Package manager disk space bar: Argon-style wrapped label below track */
+body[data-page="admin-system-package-manager"] .cbi-progressbar,
 body[data-page="admin-system-package"] .cbi-progressbar,
-body[data-page="admin-system-opkg"] .cbi-progressbar {
+body[data-page="admin-system-opkg"] .cbi-progressbar,
+.cbi-value-field .cbi-progressbar {
 	height: auto;
 	border: 0;
 	background: transparent;
@@ -1061,8 +1063,10 @@ body[data-page="admin-system-opkg"] .cbi-progressbar {
 	gap: 0.35rem;
 }
 
+body[data-page="admin-system-package-manager"] .cbi-progressbar::before,
 body[data-page="admin-system-package"] .cbi-progressbar::before,
-body[data-page="admin-system-opkg"] .cbi-progressbar::before {
+body[data-page="admin-system-opkg"] .cbi-progressbar::before,
+.cbi-value-field .cbi-progressbar::before {
 	content: "";
 	position: absolute;
 	top: 0;
@@ -1076,16 +1080,20 @@ body[data-page="admin-system-opkg"] .cbi-progressbar::before {
 	z-index: 0;
 }
 
+body[data-page="admin-system-package-manager"] .cbi-progressbar > div,
 body[data-page="admin-system-package"] .cbi-progressbar > div,
-body[data-page="admin-system-opkg"] .cbi-progressbar > div {
+body[data-page="admin-system-opkg"] .cbi-progressbar > div,
+.cbi-value-field .cbi-progressbar > div {
 	position: relative;
 	z-index: 1;
 	height: 16px;
 	border-radius: var(--netora-radius-sm);
 }
 
+body[data-page="admin-system-package-manager"] .cbi-progressbar::after,
 body[data-page="admin-system-package"] .cbi-progressbar::after,
-body[data-page="admin-system-opkg"] .cbi-progressbar::after {
+body[data-page="admin-system-opkg"] .cbi-progressbar::after,
+.cbi-value-field .cbi-progressbar::after {
 	content: attr(title);
 	display: block;
 	font-size: 0.78rem;
