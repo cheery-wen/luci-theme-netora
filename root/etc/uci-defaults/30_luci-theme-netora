@@ -8,11 +8,13 @@ if [ "$PKG_UPGRADE" != 1 ]; then
 		""|"/luci-static/bootstrap"|"/luci-static/netora")
 			uci set luci.main.mediaurlbase='/luci-static/netora'
 			;;
-		"/luci-static/opentomato")
-			if [ ! -d /www/luci-static/opentomato ] || \
-				[ ! -f /usr/share/ucode/luci/template/themes/opentomato/header.ut ]; then
-				uci -q delete luci.themes.OpenTomato
-				uci set luci.main.mediaurlbase='/luci-static/netora'
+		*)
+			theme_dir="${current_theme#/luci-static/}"
+			if [ -n "$theme_dir" ] && [ "$theme_dir" != "$current_theme" ]; then
+				if [ ! -d "/www/luci-static/$theme_dir" ] || \
+					[ ! -f "/usr/share/ucode/luci/template/themes/$theme_dir/header.ut" ]; then
+					uci set luci.main.mediaurlbase='/luci-static/netora'
+				fi
 			fi
 			;;
 	esac

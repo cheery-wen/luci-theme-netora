@@ -2,23 +2,42 @@ Netora LuCI Theme (luci-theme-netora)
 Copyright (C) 2026 Netora Theme Contributors
 Licensed under the Apache License, Version 2.0
 
-1. Original Netora Assets & Code
-All Netora brand marks, SVG icons (`htdocs/luci-static/netora/icons/*.svg`),
-favicon (`htdocs/luci-static/netora/favicon.ico`), Netora CSS modules,
-Ucode templates, and `menu-netora.js` enhancements are original works
-created for the Netora project and licensed under the Apache License, Version 2.0.
+===========================================================================
+1. Original Netora Works (Copyright (C) 2026 Netora Theme Contributors)
+===========================================================================
+The following components were originally designed and authored for Netora
+and are licensed under the Apache License, Version 2.0:
+- Netora visual brand identity, logo marks (`logo.svg`, `logo-mark.svg`),
+  multi-size `favicon.ico`, and the uniform SVG icon set in
+  `htdocs/luci-static/netora/icons/*.svg`.
+- Netora responsive CSS architecture (`htdocs/luci-static/netora/cascade.css`),
+  including mobile card grids, port-card layout, tab visibility fixes, and
+  modal/split-button styling.
+- Netora client-side DOM & responsive controller
+  (`htdocs/luci-static/resources/menu-netora.js`), including MutationObserver
+  synchronization, port-card keyboard/tooltip handling, and table card labeling.
+- Netora OpenWrt 25.12 Ucode templates (`header.ut`, `footer.ut`), packaging
+  scripts (`Makefile`, `30_luci-theme-netora`), and CI workflow (`build.yml`).
 
-2. Upstream & Architectural Attributions (Apache-2.0)
+===========================================================================
+2. Upstream & Referenced OpenWrt LuCI Attributions (Apache-2.0)
+===========================================================================
+Portions of template structure, LuCI DOM/UI class conventions, and UCI theme
+registration/fallback patterns are adapted from or compatible with:
 - Official OpenWrt LuCI (`openwrt/luci`):
-  Ucode theme template conventions, CBI/UI DOM structure, and Bootstrap theme
-  registration/fallback patterns.
+  Ucode theme template conventions (`header.ut` / `footer.ut`), CBI/UI DOM
+  hooks (`#modal_overlay`, `.cbi-dropdown`, `.cbi-tabmenu`), and Bootstrap
+  theme registration/uninstall fallback logic.
   Copyright (C) 2008-2026 OpenWrt.org / Jo-Philipp Wich <jow@openwrt.org>
   Licensed under the Apache License, Version 2.0.
 - `luci-theme-material` (Lutty Yang <lutty@wcan.in>):
-  Structural CSS layout conventions originally inherited via `luci-theme-bootstrap`.
+  Structural CSS layout conventions originally inherited via
+  `luci-theme-bootstrap`.
   Licensed under the Apache License, Version 2.0.
 
+===========================================================================
 3. Removed Third-Party Assets
+===========================================================================
 Legacy `advancedtomato` and `icomoon` icon font binaries and `Roboto` font
 binaries from earlier forks have been completely removed and replaced with
 original Netora SVG icons and native system font stacks.

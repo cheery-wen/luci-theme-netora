@@ -10,8 +10,7 @@
 
 return baseclass.extend({
 	__init__() {
-		this._expandedPorts = new Set();
-		this._expandedIfaces = new Set();
+		this._openTooltipKey = null;
 		this._pendingNodes = new Set();
 		this._rafId = null;
 
@@ -26,6 +25,18 @@ return baseclass.extend({
 			const loading = document.querySelector('.main > .loading');
 			if (loading)
 				loading.style.display = 'none';
+		});
+
+		window.addEventListener('pageshow', () => {
+			const loading = document.querySelector('.main > .loading');
+			if (loading)
+				loading.style.display = 'none';
+
+			if (this._syncBreakpoint)
+				this._syncBreakpoint();
+
+			if (this.isMobile && this.sidebarOpen && this.setSidebarState)
+				this.setSidebarState(false);
 		});
 	},
 
@@ -64,6 +75,9 @@ return baseclass.extend({
 
 		if (!container || !mainmenu)
 			return;
+
+		container.textContent = '';
+		mainmenu.textContent = '';
 
 		children.forEach((child, index) => {
 			const isActive = requestpath.length
@@ -126,15 +140,20 @@ return baseclass.extend({
 					const isActive = requestpath[1] === child.name &&
 						requestpath[2] === item.name;
 
+					const subLink = E('a', {
+						'href': L.url(itemUrl),
+						'data-title': item.title,
+						'data-name': item.name
+					}, [ _(item.title) ]);
+
+					subLink.addEventListener('click', () => {
+						if (this.isMobile && this.sidebarOpen && this.setSidebarState)
+							this.setSidebarState(false);
+					});
+
 					sublist.appendChild(E('li', {
 						'class': isActive ? 'active' : ''
-					}, [
-						E('a', {
-							'href': L.url(itemUrl),
-							'data-title': item.title,
-							'data-name': item.name
-						}, [ _(item.title) ])
-					]));
+					}, [ subLink ]));
 				});
 
 				link.addEventListener('click', (ev) => {
@@ -154,16 +173,20 @@ return baseclass.extend({
 			}
 			else {
 				const isActive = requestpath[1] === child.name;
+				const leafLink = E('a', {
+					'href': L.url(childUrl),
+					'data-title': child.title,
+					'data-name': child.name
+				}, [ _(child.title) ]);
+
+				leafLink.addEventListener('click', () => {
+					if (this.isMobile && this.sidebarOpen && this.setSidebarState)
+						this.setSidebarState(false);
+				});
 
 				ul.appendChild(E('li', {
 					'class': isActive ? 'active' : ''
-				}, [
-					E('a', {
-						'href': L.url(childUrl),
-						'data-title': child.title,
-						'data-name': child.name
-					}, [ _(child.title) ])
-				]));
+				}, [ leafLink ]));
 			}
 		});
 
@@ -175,6 +198,9 @@ return baseclass.extend({
 
 		if (!container)
 			return;
+
+		if (level === 0)
+			container.textContent = '';
 
 		const ul = E('ul', { 'class': 'tabs' });
 		const children = ui.menu.getChildren(tree);
@@ -233,33 +259,17 @@ return baseclass.extend({
 			if (!this.isMobile)
 				return;
 
-			this.sidebarOpen = open;
+			this.sidebarOpen = Boolean(open);
 
-			mainLeft.style.width = open ? '16.5rem' : '0';
-			mainLeft.style.visibility = open ? 'visible' : 'hidden';
+			mainLeft.style.width = this.sidebarOpen ? '16.5rem' : '0';
+			mainLeft.style.visibility = this.sidebarOpen ? 'visible' : 'hidden';
 
-			mask.style.display = open ? 'block' : 'none';
-			mainRight.style.overflowY = open ? 'hidden' : '';
-			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			mask.style.display = this.sidebarOpen ? 'block' : 'none';
+			mainRight.style.overflowY = this.sidebarOpen ? 'hidden' : '';
+			toggle.setAttribute('aria-expanded', this.sidebarOpen ? 'true' : 'false');
 		};
 
-		toggle.addEventListener('click', () => {
-			if (!this.isMobile)
-				return;
-
-			this.setSidebarState(!this.sidebarOpen);
-		});
-
-		mask.addEventListener('click', () => {
-			this.setSidebarState(false);
-		});
-
-		document.addEventListener('keydown', (ev) => {
-			if (ev.key === 'Escape' && this.isMobile && this.sidebarOpen)
-				this.setSidebarState(false);
-		});
-
-		window.addEventListener('resize', () => {
+		const syncBreakpoint = this._syncBreakpoint = () => {
 			const isMobile = window.innerWidth <= 992;
 
 			if (isMobile === this.isMobile)
@@ -280,6 +290,27 @@ return baseclass.extend({
 				mainLeft.style.width = '';
 				mainLeft.style.visibility = '';
 			}
+		};
+
+		toggle.addEventListener('click', () => {
+			if (!this.isMobile)
+				return;
+
+			this.setSidebarState(!this.sidebarOpen);
+		});
+
+		mask.addEventListener('click', () => {
+			this.setSidebarState(false);
+		});
+
+		document.addEventListener('keydown', (ev) => {
+			if (ev.key === 'Escape' && this.isMobile && this.sidebarOpen)
+				this.setSidebarState(false);
+		});
+
+		window.addEventListener('resize', syncBreakpoint);
+		window.addEventListener('orientationchange', () => {
+			window.setTimeout(syncBreakpoint, 100);
 		});
 
 		if (this.isMobile)
@@ -313,25 +344,139 @@ return baseclass.extend({
 		if (!root || this.contentObserver)
 			return;
 
-		const tableSelector = [
+		const closeAllTooltips = (exceptEl) => {
+			document.querySelectorAll('.cbi-tooltip-container.netora-tooltip-open').forEach((el) => {
+				if (el !== exceptEl)
+					el.classList.remove('netora-tooltip-open');
+			});
+			document.querySelectorAll('.netora-port-card[aria-expanded="true"]').forEach((card) => {
+				if (!exceptEl || !card.contains(exceptEl))
+					card.setAttribute('aria-expanded', 'false');
+			});
+			if (!exceptEl)
+				this._openTooltipKey = null;
+		};
+
+		if (!this._tooltipDocBound) {
+			this._tooltipDocBound = true;
+			document.addEventListener('click', (ev) => {
+				if (!ev.target.closest('.cbi-tooltip-container, .netora-port-card'))
+					closeAllTooltips(null);
+			});
+			document.addEventListener('keydown', (ev) => {
+				if (ev.key === 'Escape')
+					closeAllTooltips(null);
+			});
+		}
+
+		const isNestedTable = (el) => {
+			let p = el.parentElement;
+			while (p && p !== root) {
+				if (p.matches('table, .table, .cbi-value-field'))
+					return true;
+				p = p.parentElement;
+			}
+			return false;
+		};
+
+		const mobileCardSelector = [
 			'#status_leases',
 			'#status_leases4',
 			'#status_leases6',
 			'#status_self_generated',
+			'#lease_status_table',
 			'#lease4_status_table',
 			'#lease6_status_table',
 			'#self_generated_status_table',
 			'#wifi_assoclist_table',
-			'.cbi-section-table > table',
-			'.cbi-section-table > .table'
+			'.cbi-section-table'
 		].join(', ');
 
+		const markActionCells = (row) => {
+			const cells = Array.from(row.children);
+			cells.forEach((cell, idx) => {
+				const isLast = idx === cells.length - 1;
+				const hasAction = cell.classList.contains('cbi-section-actions') ||
+					(isLast && Boolean(cell.querySelector('.cbi-button, .btn')));
+				cell.classList.toggle('netora-actions-cell', hasAction);
+			});
+		};
+
+		const applyTableLabels = (table) => {
+			let headerRow = table.querySelector(
+				':scope > .thead > .tr, :scope > thead > tr, :scope > .tr.table-titles, :scope > .tr.cbi-section-table-titles, :scope > .tbody > .tr.table-titles, :scope > .tbody > .tr.cbi-section-table-titles'
+			);
+
+			if (!headerRow) {
+				const firstRow = table.querySelector(':scope > .tr:first-child, :scope > .tbody > .tr:first-child, :scope > tbody > tr:first-child');
+				if (firstRow && firstRow.querySelector(':scope > .th, :scope > th'))
+					headerRow = firstRow;
+			}
+
+			const headers = headerRow
+				? Array.from(headerRow.children).map((cell) => (cell.textContent || '').trim())
+				: [];
+
+			if (headerRow)
+				headerRow.classList.add('netora-header-row');
+
+			const hasHeaders = headers.some((h) => Boolean(h));
+			const rows = table.querySelectorAll(':scope > .tbody > .tr, :scope > tbody > tr, :scope > .tr');
+
+			rows.forEach((row) => {
+				if (row === headerRow || row.classList.contains('netora-header-row') || row.classList.contains('table-titles') || row.classList.contains('cbi-section-table-titles') || row.classList.contains('placeholder'))
+					return;
+
+				markActionCells(row);
+
+				if (!hasHeaders)
+					return;
+
+				Array.from(row.children).forEach((cell, idx) => {
+					const label = headers[idx] || '';
+					if (label && !cell.classList.contains('netora-actions-cell'))
+						cell.setAttribute('data-label', label);
+					else
+						cell.removeAttribute('data-label');
+				});
+			});
+		};
+
 		const wrapTable = (table) => {
-			if (!table || table.parentElement?.classList.contains('netora-table-scroll'))
+			if (!table || !table.parentElement)
 				return;
+
+			if (table.classList.contains('network-status-table'))
+				return;
+
+			if (isNestedTable(table))
+				return;
+
+			const isIfaceTable = table.classList.contains('cbi-section-table') && Boolean(table.querySelector('.ifacebox'));
+			const isMobileCardTable = !isIfaceTable && table.matches(mobileCardSelector);
+
+			if (isIfaceTable)
+				table.classList.add('netora-iface-table');
+			else if (isMobileCardTable) {
+				table.classList.add('netora-mobile-cards');
+				applyTableLabels(table);
+			}
+
+			if (table.parentElement.classList.contains('netora-table-scroll')) {
+				if (isIfaceTable)
+					table.parentElement.classList.add('netora-iface-table-scroll');
+				if (isMobileCardTable)
+					table.parentElement.classList.add('netora-mobile-cards-scroll');
+				return;
+			}
 
 			const wrapper = document.createElement('div');
 			wrapper.className = 'netora-table-scroll';
+
+			if (isIfaceTable)
+				wrapper.classList.add('netora-iface-table-scroll');
+			if (isMobileCardTable)
+				wrapper.classList.add('netora-mobile-cards-scroll');
 
 			table.before(wrapper);
 			wrapper.appendChild(table);
@@ -343,48 +488,49 @@ return baseclass.extend({
 			return label || card.getAttribute('data-port') || '';
 		};
 
+		/*
+		 * Argon-style port card:
+		 * Keep TX/RX summary visible by default inside the card.
+		 * Clicking or pressing Enter/Space toggles the detailed .cbi-tooltip panel.
+		 */
 		const enhancePortCard = (card) => {
 			if (card.dataset.netoraPortReady === 'true')
 				return;
 
 			const icon = card.querySelector('.ifacebox-body img[src*="/icons/port_"]');
-			const statsContainer = card.lastElementChild?.querySelector('.cbi-tooltip-container');
+			const tooltipBox = card.querySelector('.cbi-tooltip-container');
 
-			if (!icon || !statsContainer)
+			if (!icon)
 				return;
 
 			const portKey = getPortKey(card);
-			const isExpanded = portKey ? this._expandedPorts.has(portKey) : false;
-
-			statsContainer.classList.add('netora-port-stats');
-			statsContainer.hidden = !isExpanded;
+			const isOpen = Boolean(portKey && this._openTooltipKey === portKey);
 
 			card.classList.add('netora-port-card');
-			if (isExpanded)
-				card.classList.add('netora-port-expanded');
-
 			card.dataset.netoraPortReady = 'true';
 			card.setAttribute('tabindex', '0');
 			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+			card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+			if (tooltipBox)
+				tooltipBox.classList.toggle('netora-tooltip-open', isOpen);
 
 			const toggleDetails = () => {
-				const expanded = card.classList.toggle('netora-port-expanded');
-				statsContainer.hidden = !expanded;
-				card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+				if (!tooltipBox)
+					return;
 
-				if (portKey) {
-					if (expanded)
-						this._expandedPorts.add(portKey);
-					else
-						this._expandedPorts.delete(portKey);
-				}
+				const willOpen = !tooltipBox.classList.contains('netora-tooltip-open');
+				closeAllTooltips(willOpen ? tooltipBox : null);
+				tooltipBox.classList.toggle('netora-tooltip-open', willOpen);
+				card.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+				this._openTooltipKey = willOpen ? portKey : null;
 			};
 
 			card.addEventListener('click', (ev) => {
-				if (ev.target.closest('a, button, input, select, textarea'))
+				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
 					return;
 
+				ev.stopPropagation();
 				toggleDetails();
 			});
 
@@ -392,92 +538,33 @@ return baseclass.extend({
 				if (ev.key !== 'Enter' && ev.key !== ' ')
 					return;
 
+				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
+					return;
+
 				ev.preventDefault();
 				toggleDetails();
 			});
 		};
 
-		const getIfaceKey = (card) => {
-			if (card.dataset.interface)
-				return card.dataset.interface;
-
-			if (card.id)
-				return card.id;
-
-			const strong = card.querySelector('.ifacebox-head strong');
-			if (strong && strong.textContent.trim())
-				return strong.textContent.trim();
-
-			const head = card.querySelector('.ifacebox-head');
-			return head ? head.textContent.trim() : '';
-		};
-
-		const enhanceInterfaceCard = (card) => {
-			if (card.dataset.netoraIfaceReady === 'true')
+		const enhanceTooltipContainer = (box) => {
+			if (box.dataset.netoraTooltipReady === 'true')
 				return;
 
-			if (card.querySelector('.ifacebox-body img[src*="/icons/port_"]'))
+			if (box.closest('.netora-port-card'))
 				return;
 
-			const body = card.querySelector('.ifacebox-body');
-			if (!body)
+			if (!box.querySelector('.cbi-tooltip'))
 				return;
 
-			const ifaceKey = getIfaceKey(card);
-			if (!ifaceKey)
-				return;
-
-			const statsNodes = Array.from(body.querySelectorAll('.ifacebadge, .cbi-tooltip-container')).filter((el) => {
-				const text = (el.textContent || '').trim();
-				return /\b(RX|TX)\b|Pkts|Packets|数据包|已接收|已发送/i.test(text);
-			});
-
-			if (statsNodes.length === 0)
-				return;
-
-			const isExpanded = this._expandedIfaces.has(ifaceKey);
-
-			statsNodes.forEach((node) => {
-				node.classList.add('netora-iface-stats');
-				node.hidden = !isExpanded;
-			});
-
-			card.classList.add('netora-iface-card');
-			if (isExpanded)
-				card.classList.add('netora-iface-expanded');
-
-			card.dataset.netoraIfaceReady = 'true';
-			card.dataset.netoraIfaceKey = ifaceKey;
-			card.setAttribute('tabindex', '0');
-			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-
-			const toggleIface = () => {
-				const expanded = card.classList.toggle('netora-iface-expanded');
-				statsNodes.forEach((node) => {
-					node.hidden = !expanded;
-				});
-				card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-
-				if (expanded)
-					this._expandedIfaces.add(ifaceKey);
-				else
-					this._expandedIfaces.delete(ifaceKey);
-			};
-
-			card.addEventListener('click', (ev) => {
-				if (ev.target.closest('a, button, input, select, textarea'))
+			box.dataset.netoraTooltipReady = 'true';
+			box.addEventListener('click', (ev) => {
+				if (ev.target.closest('.cbi-tooltip'))
 					return;
 
-				toggleIface();
-			});
-
-			card.addEventListener('keydown', (ev) => {
-				if (ev.key !== 'Enter' && ev.key !== ' ')
-					return;
-
-				ev.preventDefault();
-				toggleIface();
+				ev.stopPropagation();
+				const willOpen = !box.classList.contains('netora-tooltip-open');
+				closeAllTooltips(willOpen ? box : null);
+				box.classList.toggle('netora-tooltip-open', willOpen);
 			});
 		};
 
@@ -503,10 +590,14 @@ return baseclass.extend({
 				legend.after(title);
 			});
 
-			const tables = node.matches(tableSelector)
+			const allTables = node.matches('table, .table')
 				? [ node ]
-				: Array.from(node.querySelectorAll(tableSelector));
-			tables.forEach(wrapTable);
+				: Array.from(node.querySelectorAll('table, .table'));
+			allTables.forEach(wrapTable);
+
+			const parentCardTable = node.closest?.('.netora-mobile-cards');
+			if (parentCardTable)
+				applyTableLabels(parentCardTable);
 
 			const portCards = Array.from(node.querySelectorAll('.ifacebox')).filter((box) =>
 				box.querySelector('.ifacebox-body img[src*="/icons/port_"]')
@@ -529,39 +620,91 @@ return baseclass.extend({
 				cards.forEach(enhancePortCard);
 			});
 
-			const ifaceCards = Array.from(node.querySelectorAll('.network-status-table .ifacebox'));
-			if (node.matches('.network-status-table .ifacebox'))
-				ifaceCards.push(node);
-			ifaceCards.forEach(enhanceInterfaceCard);
+			const tooltips = node.matches('.cbi-tooltip-container')
+				? [ node ]
+				: Array.from(node.querySelectorAll('.cbi-tooltip-container'));
+			tooltips.forEach(enhanceTooltipContainer);
 		};
 
 		const flushPending = () => {
 			this._rafId = null;
-			const nodes = Array.from(this._pendingNodes);
+			const rawNodes = Array.from(this._pendingNodes);
 			this._pendingNodes.clear();
+
+			const nodes = rawNodes.filter((el) => {
+				if (!el.isConnected)
+					return false;
+				let p = el.parentElement;
+				while (p && p !== root) {
+					if (this._pendingNodes.has(p) || rawNodes.includes(p))
+						return false;
+					p = p.parentElement;
+				}
+				return true;
+			});
+
 			nodes.forEach(processNode);
 		};
 
 		processNode(root);
 
 		this.contentObserver = new MutationObserver((records) => {
-			let hasElements = false;
+			let hasWork = false;
 			records.forEach((record) => {
-				record.addedNodes.forEach((added) => {
-					if (added.nodeType === Node.ELEMENT_NODE) {
-						this._pendingNodes.add(added);
-						hasElements = true;
+				if (record.type === 'childList') {
+					record.addedNodes.forEach((added) => {
+						if (added.nodeType === Node.ELEMENT_NODE) {
+							this._pendingNodes.add(added);
+							hasWork = true;
+						}
+					});
+					if (record.target && record.target.nodeType === Node.ELEMENT_NODE) {
+						const cardTable = record.target.closest?.('.netora-mobile-cards');
+						if (cardTable) {
+							this._pendingNodes.add(cardTable);
+							hasWork = true;
+						}
 					}
-				});
+				}
+				else if (record.type === 'attributes' && record.target && record.target.nodeType === Node.ELEMENT_NODE) {
+					const target = record.target;
+					if (record.attributeName === 'class') {
+						const cardTable = target.closest?.('.netora-mobile-cards');
+						if (cardTable && (target.matches('.tr, tr, .table, table'))) {
+							this._pendingNodes.add(cardTable);
+							hasWork = true;
+						}
+					}
+					else if (record.attributeName === 'src' && target.matches('img[src*="/icons/port_"]')) {
+						const ifaceBox = target.closest?.('.ifacebox');
+						if (ifaceBox && ifaceBox.dataset.netoraPortReady !== 'true') {
+							this._pendingNodes.add(ifaceBox);
+							hasWork = true;
+						}
+					}
+				}
+				else if (record.type === 'characterData') {
+					const parentEl = record.target?.parentElement;
+					if (parentEl && parentEl.closest('.thead, thead, .table-titles, .cbi-section-table-titles, .netora-header-row, .th, th')) {
+						const cardTable = parentEl.closest('.netora-mobile-cards');
+						if (cardTable) {
+							this._pendingNodes.add(cardTable);
+							hasWork = true;
+						}
+					}
+				}
 			});
 
-			if (hasElements && !this._rafId)
+			if (hasWork && !this._rafId)
 				this._rafId = window.requestAnimationFrame(flushPending);
 		});
 
 		this.contentObserver.observe(root, {
 			childList: true,
-			subtree: true
+			subtree: true,
+			attributes: true,
+			attributeFilter: ['class', 'src'],
+			characterData: true
 		});
 	}
 });

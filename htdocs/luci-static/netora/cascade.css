@@ -56,13 +56,13 @@
 	--netora-info-text: #0369a1;
 
 	--netora-radius-sm: 4px;
-	--netora-radius-md: 6px;
-	--netora-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+	--netora-radius-md: 8px;
+	--netora-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
 	--netora-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 
 /* ==========================================================================
-   1. Base Reset & Typography
+   1. Base Reset & Overflow Guards
    ========================================================================== */
 
 *,
@@ -74,7 +74,9 @@
 html {
 	position: relative;
 	height: 100%;
+	max-width: 100%;
 	font-size: 16px;
+	overflow-x: hidden;
 	-webkit-text-size-adjust: 100%;
 	-ms-text-size-adjust: 100%;
 }
@@ -83,6 +85,7 @@ body {
 	margin: 0;
 	padding: 0;
 	height: 100%;
+	max-width: 100%;
 	font-family: var(--netora-font-sans);
 	font-size: 0.875rem;
 	line-height: 1.5;
@@ -128,15 +131,18 @@ a:hover {
 	text-decoration: underline;
 }
 
-em {
-	font-style: normal;
-}
+strong { font-weight: 600; }
 
-strong {
-	font-weight: 600;
-}
-
-li {
+.main-left ul,
+.main-left li,
+#modemenu,
+#modemenu li,
+.tabs,
+.tabs li,
+.cbi-tabmenu,
+.cbi-tabmenu li,
+.cbi-dropdown ul,
+.cbi-dropdown li {
 	list-style: none;
 }
 
@@ -213,6 +219,8 @@ header > .fill > .container {
 	align-items: center;
 	justify-content: space-between;
 	width: 100%;
+	max-width: 100%;
+	min-width: 0;
 }
 
 header > .fill > .container > .brand {
@@ -244,7 +252,7 @@ header > .fill > .container > .brand img {
 	display: none;
 	align-items: center;
 	justify-content: center;
-	width: 3.5rem;
+	width: 3.25rem;
 	height: 100%;
 	padding: 0;
 	margin: 0;
@@ -276,7 +284,8 @@ header > .fill > .container > .brand img {
 	align-items: center;
 	gap: 0.5rem;
 	margin-left: auto;
-	padding-right: 1rem;
+	padding-right: 0.85rem;
+	flex-shrink: 0;
 }
 
 #xhr_poll_status {
@@ -335,8 +344,10 @@ header > .fill > .container > .brand img {
 	position: relative;
 	top: var(--netora-header-height);
 	width: 100%;
+	max-width: 100%;
 	min-height: calc(100% - var(--netora-header-height));
 	display: flex;
+	overflow-x: hidden;
 }
 
 .main > .loading {
@@ -392,6 +403,7 @@ header > .fill > .container > .brand img {
 	margin-left: var(--netora-sidebar-width);
 	width: calc(100% - var(--netora-sidebar-width));
 	min-width: 0;
+	max-width: 100%;
 	min-height: calc(100vh - var(--netora-header-height));
 	display: flex;
 	flex-direction: column;
@@ -409,6 +421,19 @@ header > .fill > .container > .brand img {
 	margin: 1.5rem 1.75rem;
 	min-width: 0;
 	max-width: calc(100% - 3.5rem);
+}
+
+/* Critical flex/grid overflow prevention for all nested LuCI wrappers */
+#maincontent > .container > div,
+#maincontent form,
+#maincontent .cbi-map,
+#maincontent .cbi-section,
+#maincontent .cbi-section-node,
+#maincontent .cbi-tabcontainer,
+#maincontent [data-tab],
+#maincontent fieldset {
+	min-width: 0;
+	max-width: 100%;
 }
 
 #maincontent img {
@@ -464,7 +489,6 @@ header > .fill > .container > .brand img {
 	color: #ffffff;
 }
 
-/* Netora SVG Menu Icons via CSS Mask */
 .main > .main-left > .nav > li > a::before {
 	content: "";
 	display: inline-block;
@@ -568,7 +592,6 @@ header > .fill > .container > .brand img {
 	background-color: #fbbf24;
 }
 
-/* Submenu chevron */
 .main > .main-left > .nav > .slide > a.menu::after {
 	content: "";
 	margin-left: auto;
@@ -589,7 +612,6 @@ header > .fill > .container > .brand img {
 	transform: rotate(180deg);
 }
 
-/* Submenu items */
 .slide-menu {
 	margin: 0.2rem 0 0.4rem 0;
 	padding-left: 0;
@@ -642,11 +664,13 @@ header > .fill > .container > .brand img {
 	background: var(--netora-surface);
 	border-bottom: 1px solid var(--netora-border);
 	padding: 0 1.5rem;
+	max-width: 100%;
+	overflow-x: auto;
 }
 
 #modemenu {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	gap: 0.25rem;
 	margin: 0;
 	padding: 0;
@@ -657,6 +681,7 @@ header > .fill > .container > .brand img {
 	padding: 0.65rem 0.9rem;
 	color: var(--netora-text-muted);
 	font-weight: 500;
+	white-space: nowrap;
 	border-bottom: 2px solid transparent;
 }
 
@@ -665,7 +690,6 @@ header > .fill > .container > .brand img {
 	border-bottom-color: var(--netora-primary);
 }
 
-/* Footer */
 footer {
 	text-align: right;
 	padding: 1rem 1.75rem;
@@ -736,6 +760,7 @@ fieldset > legend {
 	border: 1px solid var(--netora-border);
 	background-color: var(--netora-surface);
 	box-shadow: var(--netora-shadow-sm);
+	max-width: 100%;
 }
 
 .alert-message.warning {
@@ -784,6 +809,7 @@ fieldset > legend {
 	gap: 0.25rem;
 	margin: 0 0 1rem 0;
 	padding: 0 0.5rem;
+	max-width: 100%;
 	background-color: var(--netora-surface);
 	border: 1px solid var(--netora-border);
 	border-radius: var(--netora-radius-md);
@@ -829,7 +855,6 @@ fieldset > legend {
 	font-weight: 600;
 }
 
-/* Enforce strict LuCI 25.12 tab panel visibility */
 [data-tab][data-tab-active="false"],
 .cbi-tabcontainer > [data-tab]:not([data-tab-active="true"]) {
 	display: none !important;
@@ -848,7 +873,7 @@ fieldset > legend {
 }
 
 /* ==========================================================================
-   6. Tables & Horizontal Scroll Containers
+   6. Tables & Independent Horizontal Scroll Containers
    ========================================================================== */
 
 .netora-table-scroll {
@@ -861,13 +886,14 @@ fieldset > legend {
 	-webkit-overflow-scrolling: touch;
 	border: 1px solid var(--netora-border);
 	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface);
 }
 
 .netora-table-scroll > table,
 .netora-table-scroll > .table {
+	width: 100%;
 	border: 0;
 	margin: 0;
-	min-width: 36rem;
 }
 
 table,
@@ -920,7 +946,9 @@ table > thead > tr > th {
 }
 
 fieldset > table > tbody > tr:nth-of-type(odd),
-fieldset > .table > .tbody > .tr:nth-of-type(odd) {
+fieldset > .table > .tbody > .tr:nth-of-type(odd),
+.netora-table-scroll > table > tbody > tr:nth-of-type(odd),
+.netora-table-scroll > .table > .tbody > .tr:nth-of-type(odd) {
 	background-color: var(--netora-surface-alt);
 }
 
@@ -937,6 +965,29 @@ fieldset > .table > .tbody > .tr:nth-of-type(odd) {
 .cbi-section-table-cell,
 .cbi-section-table-row {
 	text-align: center;
+}
+
+/* Keep DHCP / Wireless / System tables readable & uncrushed inside scroll container */
+#status_leases,
+#status_leases4,
+#status_leases6,
+#status_self_generated,
+#lease_status_table,
+#lease4_status_table,
+#lease6_status_table,
+#self_generated_status_table,
+#wifi_assoclist_table {
+	min-width: 38rem;
+}
+
+#status_leases .td,
+#status_leases4 .td,
+#status_leases6 .td,
+#lease_status_table .td,
+#lease4_status_table .td,
+#lease6_status_table .td,
+#wifi_assoclist_table .td {
+	white-space: nowrap;
 }
 
 /* Allow long hostnames and paths to wrap cleanly without breaking tables */
@@ -962,7 +1013,7 @@ td > table > tbody > tr > td,
 .cbi-progressbar {
 	box-sizing: border-box;
 	position: relative;
-	min-width: 160px;
+	min-width: 150px;
 	width: 100%;
 	max-width: 28rem;
 	height: 16px;
@@ -999,13 +1050,13 @@ td > table > tbody > tr > td,
 }
 
 /* ==========================================================================
-   8. Physical Ports & Network Interface Cards
+   8. Physical Ports & Network Interface Cards (Modern Card Layout)
    ========================================================================== */
 
 .netora-port-grid {
 	display: grid !important;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr)) !important;
-	gap: 0.65rem !important;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr)) !important;
+	gap: 0.75rem !important;
 	width: 100%;
 	min-width: 0;
 	max-width: 100%;
@@ -1014,7 +1065,7 @@ td > table > tbody > tr > td,
 }
 
 .netora-port-grid > .ifacebox {
-	width: auto !important;
+	width: 100% !important;
 	min-width: 0 !important;
 	max-width: 100% !important;
 	margin: 0 !important;
@@ -1023,45 +1074,78 @@ td > table > tbody > tr > td,
 .ifacebox {
 	display: inline-flex;
 	flex-direction: column;
-	min-width: 110px;
+	min-width: 0;
+	max-width: 100%;
 	border: 1px solid var(--netora-border);
 	border-radius: var(--netora-radius-md);
-	background-color: var(--netora-surface-alt);
+	background-color: var(--netora-surface);
+	box-shadow: var(--netora-shadow-sm);
 	overflow: hidden;
-	line-height: 1.35;
+	line-height: 1.4;
 }
 
 .ifacebox-head {
-	padding: 0.45rem 0.65rem;
-	background-color: #e2e8f0;
-	color: var(--netora-heading);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.48rem 0.7rem;
+	background-color: #f1f5f9;
+	border-bottom: 1px solid var(--netora-border);
+	color: var(--netora-text-muted);
 	font-weight: 600;
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	text-align: center;
 }
 
 .ifacebox-head.active {
-	background-color: #bfdbfe;
-	color: #1e3a8a;
+	background-color: #eff6ff;
+	border-bottom-color: #bfdbfe;
+	color: #1e40af;
 }
 
 .ifacebox-body {
-	padding: 0.6rem 0.7rem;
+	padding: 0.65rem 0.75rem;
 	font-size: 0.8rem;
 	font-variant-numeric: tabular-nums;
 	overflow-wrap: anywhere;
 }
 
+.netora-port-card .ifacebox-body {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	text-align: center;
+	padding: 0.7rem 0.55rem;
+}
+
+.netora-port-card .ifacebox-body img[src*="/icons/port_"] {
+	width: 28px;
+	height: 28px;
+	object-fit: contain;
+}
+
+.netora-port-card .netora-port-stats {
+	width: 100%;
+	margin-top: 0.35rem;
+	padding-top: 0.4rem;
+	border-top: 1px dashed var(--netora-border);
+	font-size: 0.75rem;
+	color: var(--netora-text-muted);
+}
+
 .netora-port-card,
 .netora-iface-card {
 	cursor: pointer;
-	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .netora-port-card:hover,
 .netora-iface-card:hover {
 	border-color: var(--netora-primary);
-	box-shadow: var(--netora-shadow-sm);
+	box-shadow: var(--netora-shadow-md);
 }
 
 .netora-port-card:focus-visible,
@@ -1070,21 +1154,29 @@ td > table > tbody > tr > td,
 	outline-offset: 2px;
 }
 
+/* Status Overview: Network Interfaces Grid */
 .network-status-table {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+	gap: 0.85rem;
+	width: 100%;
+	min-width: 0;
 }
 
 .network-status-table .ifacebox {
-	flex: 1 1 260px;
+	width: 100%;
 	margin: 0;
+}
+
+.network-status-table .ifacebox-head {
+	justify-content: space-between;
+	text-align: left;
 }
 
 .network-status-table .ifacebox-body {
 	display: flex;
 	flex-direction: column;
-	gap: 0.45rem;
+	gap: 0.5rem;
 	height: 100%;
 }
 
@@ -1098,17 +1190,35 @@ td > table > tbody > tr > td,
 	display: inline-flex;
 	align-items: center;
 	gap: 0.35rem;
-	padding: 0.35rem 0.6rem;
+	padding: 0.3rem 0.6rem;
 	border: 1px solid var(--netora-border);
 	border-radius: var(--netora-radius-sm);
-	background-color: var(--netora-surface);
-	font-size: 0.8rem;
+	background-color: var(--netora-surface-alt);
+	font-size: 0.78rem;
+	max-width: 100%;
 }
 
 .network-status-table .ifacebox-body .ifacebadge {
-	flex: 1 1 200px;
+	flex: 1 1 11rem;
 	min-width: 0;
-	padding: 0.45rem 0.6rem;
+	padding: 0.4rem 0.6rem;
+	background-color: var(--netora-surface-alt);
+}
+
+/* Network -> Interfaces page action buttons */
+.cbi-section-table .cbi-section-actions > div,
+.cbi-section-table-row > .cbi-section-actions > div {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	justify-content: flex-end;
+}
+
+.cbi-section-table .cbi-section-actions .cbi-button {
+	margin: 0 !important;
+	height: 30px;
+	padding: 0 0.65rem;
+	font-size: 0.8rem;
 }
 
 /* ==========================================================================
@@ -1118,7 +1228,16 @@ td > table > tbody > tr > td,
 .btn,
 button,
 select,
-input,
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+input[type="file"],
 .cbi-dropdown {
 	font-family: var(--netora-font-sans);
 	font-size: 0.85rem;
@@ -1126,6 +1245,7 @@ input,
 	border: 1px solid var(--netora-border-strong);
 	border-radius: var(--netora-radius-sm);
 	background-color: var(--netora-surface);
+	max-width: 100%;
 	transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
@@ -1134,9 +1254,37 @@ input[type="text"],
 input[type="password"],
 input[type="number"],
 input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
 .cbi-dropdown {
 	height: 34px;
 	padding: 0.3rem 0.65rem;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+	width: auto;
+	height: auto;
+	margin: 0 0.25rem 0 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	accent-color: var(--netora-primary);
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+input[type="file"] {
+	height: auto;
+	padding: 0.35rem 0.5rem;
+}
+
+input[type="range"] {
+	accent-color: var(--netora-primary);
+	max-width: 100%;
 }
 
 select[multiple="multiple"] {
@@ -1169,8 +1317,8 @@ input:not(.cbi-button):focus,
 	align-items: center;
 	justify-content: center;
 	gap: 0.35rem;
-	height: 34px;
-	padding: 0 0.9rem;
+	min-height: 34px;
+	padding: 0.35rem 0.9rem;
 	font-size: 0.85rem;
 	font-weight: 500;
 	color: var(--netora-heading);
@@ -1270,6 +1418,7 @@ input:not(.cbi-button):focus,
 .cbi-value-field {
 	flex: 1 1 18rem;
 	min-width: 0;
+	max-width: 100%;
 }
 
 .cbi-value-description {
@@ -1286,12 +1435,28 @@ input:not(.cbi-button):focus,
 	max-width: 100%;
 }
 
+.cbi-dynlist > .add-item {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.cbi-dynlist > .add-item > input {
+	flex: 1 1 10rem;
+	min-width: 0;
+}
+
 .cbi-page-actions {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
 	gap: 0.5rem;
 	margin-top: 1rem;
+}
+
+.cbi-page-actions .cbi-button,
+.cbi-page-actions .btn {
+	margin-left: 0;
 }
 
 /* Help icon via Netora SVG mask */
@@ -1329,11 +1494,38 @@ input:not(.cbi-button):focus,
 	min-width: 32px;
 }
 
-/* Tooltips constrained within viewport */
+.cbi-tooltip-container {
+	position: relative;
+	cursor: pointer;
+}
+
 .cbi-tooltip {
+	display: none;
+	position: absolute;
+	left: 50%;
+	top: calc(100% + 6px);
+	transform: translateX(-50%);
+	min-width: 13rem;
 	max-width: min(24rem, calc(100vw - 2rem));
+	padding: 0.65rem 0.85rem;
+	background: #1e293b;
+	color: #f8fafc;
+	border: 1px solid #334155;
+	border-radius: var(--netora-radius-md);
+	box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+	font-size: 0.78rem;
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: left;
+	white-space: normal;
 	overflow-wrap: anywhere;
-	z-index: 1050;
+	z-index: 1100;
+}
+
+.cbi-tooltip-container:hover > .cbi-tooltip,
+.cbi-tooltip-container:focus-within > .cbi-tooltip,
+.cbi-tooltip-container.netora-tooltip-open > .cbi-tooltip {
+	display: block;
 }
 
 /* CBI Dropdown */
@@ -1394,6 +1586,7 @@ input:not(.cbi-button):focus,
 	z-index: 1000;
 	min-width: 100%;
 	width: auto;
+	max-width: calc(100vw - 2rem);
 	max-height: 18rem;
 	background: var(--netora-surface);
 	border: 1px solid var(--netora-border-strong);
@@ -1502,7 +1695,7 @@ input:not(.cbi-button):focus,
 
 [id^="cbi-apply-"] {
 	position: fixed;
-	z-index: 1200;
+	z-index: 1500;
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
@@ -1515,8 +1708,131 @@ input:not(.cbi-button):focus,
 	box-shadow: var(--netora-shadow-md);
 }
 
+/* LuCI 25.12 Modal Overlay & Save/Apply Progress Toast */
+#modal_overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1600;
+	display: none;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 4.5rem 1rem 1rem 1rem;
+	background: rgba(15, 23, 42, 0.55);
+	overflow-y: auto;
+}
+
+body.modal-overlay-active {
+	overflow: hidden;
+}
+
+body.modal-overlay-active #modal_overlay {
+	display: flex;
+}
+
+#modal_overlay > .modal {
+	width: 100%;
+	max-width: 34rem;
+	padding: 1.15rem 1.25rem;
+	background: var(--netora-surface);
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+#modal_overlay > .modal > h4 {
+	margin: 0 0 0.65rem 0;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--netora-heading);
+}
+
+#modal_overlay > .modal > p {
+	margin: 0.35rem 0;
+}
+
+#modal_overlay > .modal .button-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.spinning {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+
+.spinning::before {
+	content: "";
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	background: url("icons/spinner.svg") center/contain no-repeat;
+	animation: netora-spin 0.9s linear infinite;
+}
+
+/* Fix Save & Apply split-button dropdown arrow */
+.cbi-dropdown.btn,
+.cbi-dropdown.cbi-button {
+	display: inline-flex;
+	align-items: stretch;
+	padding: 0 !important;
+	overflow: visible;
+}
+
+.cbi-dropdown.btn > ul,
+.cbi-dropdown.cbi-button > ul {
+	flex: 1 1 auto;
+}
+
+.cbi-dropdown.btn > ul > li,
+.cbi-dropdown.cbi-button > ul > li {
+	padding: 0 0.85rem;
+	min-height: 32px;
+	color: inherit;
+}
+
+.cbi-dropdown.btn > .open,
+.cbi-dropdown.cbi-button > .open {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-left: 1px solid rgba(255, 255, 255, 0.28);
+	color: inherit;
+	font-size: 0;
+}
+
+.cbi-dropdown.btn > .open::before,
+.cbi-dropdown.cbi-button > .open::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+	-webkit-mask-image: url("icons/chevron-down.svg");
+	mask-image: url("icons/chevron-down.svg");
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+.cbi-dropdown.btn > ul.dropdown > li,
+.cbi-dropdown.cbi-button > ul.dropdown > li {
+	color: var(--netora-text);
+	padding: 0.45rem 0.75rem;
+}
+
 /* ==========================================================================
-   11. Responsive Breakpoints (Tablet & Mobile)
+   11. Responsive Breakpoints (Tablet & Mobile Full-Size Adaptive)
    ========================================================================== */
 
 @media screen and (min-width: 993px) {
@@ -1575,23 +1891,116 @@ input:not(.cbi-button):focus,
 	}
 }
 
+@media screen and (max-width: 768px) {
+	/* Network -> Interfaces: Argon-style 2-column card + bottom action buttons */
+	.netora-iface-table-scroll {
+		border: 0 !important;
+		background: transparent !important;
+		overflow-x: visible !important;
+	}
+
+	.netora-iface-table {
+		display: block !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		border: 0 !important;
+		background: transparent !important;
+	}
+
+	.netora-iface-table .cbi-section-table-titles {
+		display: none !important;
+	}
+
+	.netora-iface-table .cbi-section-table-row {
+		display: grid !important;
+		grid-template-columns: minmax(6.75rem, 8.25rem) minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: start;
+		margin-bottom: 0.85rem;
+		padding: 0.85rem;
+		background: var(--netora-surface);
+		border: 1px solid var(--netora-border);
+		border-radius: var(--netora-radius-md);
+		box-shadow: var(--netora-shadow-sm);
+	}
+
+	/* Mobile floating tooltip: never overflows left or right edge */
+	.cbi-tooltip {
+		position: fixed !important;
+		left: 0.75rem !important;
+		right: 0.75rem !important;
+		bottom: 1rem !important;
+		top: auto !important;
+		transform: none !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		max-height: 60vh;
+		overflow-y: auto;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .td,
+	.netora-iface-table .cbi-section-table-row > .td * {
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .td {
+		display: block !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		text-align: left !important;
+	}
+
+	.netora-iface-table .cbi-section-table-row .ifacebox {
+		width: 100%;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions {
+		grid-column: 1 / -1;
+		padding-top: 0.5rem !important;
+		border-top: 1px solid var(--netora-border) !important;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions > div {
+		display: flex !important;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		width: 100%;
+		justify-content: flex-end;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions .cbi-button {
+		flex: 1 1 auto;
+		min-width: 4.25rem;
+	}
+}
+
 @media screen and (max-width: 480px) {
 	.mobile-hide {
 		display: none !important;
 	}
 
 	#maincontent > .container {
-		margin: 0.75rem;
-		max-width: calc(100% - 1.5rem);
+		margin: 0.75rem 0.65rem;
+		max-width: calc(100% - 1.3rem);
 	}
 
 	fieldset,
 	.cbi-section {
-		padding: 0.85rem 0.9rem;
+		padding: 0.85rem;
 	}
 
-	.network-status-table .ifacebox {
-		flex: 1 1 100%;
+	.netora-port-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		gap: 0.55rem !important;
+	}
+
+	.network-status-table {
+		grid-template-columns: 1fr;
 	}
 
 	.network-status-table .ifacebox-body .ifacebadge {
@@ -1604,5 +2013,135 @@ input:not(.cbi-button):focus,
 
 	.cbi-page-actions .cbi-button {
 		flex: 1 1 auto;
+	}
+}
+
+@media screen and (max-width: 640px) {
+	/* Argon-style 2-column grid cards for DHCP leases, devices, wireless clients & tables */
+	.netora-mobile-cards-scroll {
+		border: 0 !important;
+		background: transparent !important;
+		overflow-x: visible !important;
+	}
+
+	.netora-mobile-cards,
+	table.netora-mobile-cards {
+		display: block !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		border: 0 !important;
+		background: transparent !important;
+	}
+
+	.netora-mobile-cards > .thead,
+	.netora-mobile-cards > thead,
+	.netora-mobile-cards .table-titles,
+	.netora-mobile-cards .netora-header-row,
+	.netora-mobile-cards .cbi-section-table-titles {
+		display: none !important;
+	}
+
+	.netora-mobile-cards > .tbody,
+	.netora-mobile-cards > tbody {
+		display: block !important;
+		width: 100% !important;
+	}
+
+	.netora-mobile-cards > .tbody > .tr,
+	.netora-mobile-cards > tbody > tr,
+	.netora-mobile-cards > .tr {
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.7rem 0.85rem;
+		width: 100% !important;
+		margin-bottom: 0.75rem;
+		padding: 0.85rem 0.9rem;
+		background: var(--netora-surface);
+		border: 1px solid var(--netora-border);
+		border-radius: var(--netora-radius-md);
+		box-shadow: var(--netora-shadow-sm);
+	}
+
+	.netora-mobile-cards > .tbody > .tr:last-child,
+	.netora-mobile-cards > tbody > tr:last-child,
+	.netora-mobile-cards > .tr:last-child {
+		margin-bottom: 0;
+	}
+
+	.netora-mobile-cards > .tbody > .tr.placeholder,
+	.netora-mobile-cards > tbody > tr.placeholder,
+	.netora-mobile-cards > .tr.placeholder {
+		display: block !important;
+		height: auto !important;
+	}
+
+	.netora-mobile-cards .tr.placeholder > .td,
+	.netora-mobile-cards tr.placeholder > td {
+		align-items: center !important;
+		justify-content: center !important;
+		text-align: center !important;
+		padding: 0.75rem 0.5rem !important;
+	}
+
+	.netora-mobile-cards > .tbody > .tr > .td,
+	.netora-mobile-cards > tbody > tr > td,
+	.netora-mobile-cards > .tr > .td {
+		display: flex !important;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		gap: 0.2rem;
+		width: 100% !important;
+		min-width: 0 !important;
+		min-height: 1.2em;
+		padding: 0 !important;
+		border: 0 !important;
+		white-space: normal !important;
+		text-align: left !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
+	.netora-mobile-cards .td[data-label]::before,
+	.netora-mobile-cards td[data-label]::before {
+		content: attr(data-label) ":";
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--netora-text-muted);
+		text-align: left;
+		line-height: 1.3;
+	}
+
+	.netora-mobile-cards .cbi-section-actions,
+	.netora-mobile-cards .netora-actions-cell {
+		grid-column: 1 / -1;
+		flex-direction: row !important;
+		flex-wrap: wrap !important;
+		align-items: center !important;
+		justify-content: flex-end !important;
+		gap: 0.4rem !important;
+		padding-top: 0.45rem !important;
+		border-top: 1px dashed var(--netora-border) !important;
+	}
+
+	.netora-mobile-cards .cbi-section-actions > div,
+	.netora-mobile-cards .netora-actions-cell > div {
+		display: flex !important;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		width: 100%;
+		justify-content: flex-end;
+	}
+}
+
+@supports selector(:has(*)) {
+	@media screen and (max-width: 640px) {
+		.netora-mobile-cards .td:last-child:has(.cbi-button, .btn),
+		.netora-mobile-cards td:last-child:has(.cbi-button, .btn) {
+			grid-column: 1 / -1;
+			align-items: flex-end !important;
+			padding-top: 0.45rem !important;
+			border-top: 1px dashed var(--netora-border) !important;
+		}
 	}
 }
