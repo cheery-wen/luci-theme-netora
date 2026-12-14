@@ -1049,6 +1049,54 @@ td > table > tbody > tr > td,
 	z-index: 1;
 }
 
+/* Package manager disk space bar: Argon-style wrapped label below track */
+body[data-page="admin-system-package"] .cbi-progressbar,
+body[data-page="admin-system-opkg"] .cbi-progressbar {
+	height: auto;
+	border: 0;
+	background: transparent;
+	overflow: visible;
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+body[data-page="admin-system-package"] .cbi-progressbar::before,
+body[data-page="admin-system-opkg"] .cbi-progressbar::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: auto;
+	height: 16px;
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface-alt);
+	z-index: 0;
+}
+
+body[data-page="admin-system-package"] .cbi-progressbar > div,
+body[data-page="admin-system-opkg"] .cbi-progressbar > div {
+	position: relative;
+	z-index: 1;
+	height: 16px;
+	border-radius: var(--netora-radius-sm);
+}
+
+body[data-page="admin-system-package"] .cbi-progressbar::after,
+body[data-page="admin-system-opkg"] .cbi-progressbar::after {
+	content: attr(title);
+	display: block;
+	font-size: 0.78rem;
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--netora-text-muted);
+	text-align: center;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 /* ==========================================================================
    8. Physical Ports & Network Interface Cards (Modern Card Layout)
    ========================================================================== */
