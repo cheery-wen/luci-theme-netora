@@ -313,25 +313,35 @@ return baseclass.extend({
 		if (!root || this.contentObserver)
 			return;
 
-		const tableSelector = [
-			'#status_leases',
-			'#status_leases4',
-			'#status_leases6',
-			'#status_self_generated',
-			'#lease4_status_table',
-			'#lease6_status_table',
-			'#self_generated_status_table',
-			'#wifi_assoclist_table',
-			'.cbi-section-table > table',
-			'.cbi-section-table > .table'
-		].join(', ');
+		const isNestedTable = (el) => {
+			let p = el.parentElement;
+			while (p && p !== root) {
+				if (p.matches('table, .table, .cbi-value-field'))
+					return true;
+				p = p.parentElement;
+			}
+			return false;
+		};
 
 		const wrapTable = (table) => {
-			if (!table || table.parentElement?.classList.contains('netora-table-scroll'))
+			if (!table || !table.parentElement)
+				return;
+
+			if (table.parentElement.classList.contains('netora-table-scroll'))
+				return;
+
+			if (isNestedTable(table))
+				return;
+
+			/* Skip single-column layout tables or interface card grids */
+			if (table.classList.contains('network-status-table'))
 				return;
 
 			const wrapper = document.createElement('div');
 			wrapper.className = 'netora-table-scroll';
+
+			if (table.classList.contains('cbi-section-table'))
+				wrapper.classList.add('netora-section-table-scroll');
 
 			table.before(wrapper);
 			wrapper.appendChild(table);
@@ -503,10 +513,11 @@ return baseclass.extend({
 				legend.after(title);
 			});
 
-			const tables = node.matches(tableSelector)
+			/* Wrap every top-level LuCI table (DHCP leases, wireless clients, CBI tables) */
+			const allTables = node.matches('table, .table')
 				? [ node ]
-				: Array.from(node.querySelectorAll(tableSelector));
-			tables.forEach(wrapTable);
+				: Array.from(node.querySelectorAll('table, .table'));
+			allTables.forEach(wrapTable);
 
 			const portCards = Array.from(node.querySelectorAll('.ifacebox')).filter((box) =>
 				box.querySelector('.ifacebox-body img[src*="/icons/port_"]')
