@@ -10,8 +10,7 @@
 
 return baseclass.extend({
 	__init__() {
-		this._expandedPorts = new Set();
-		this._expandedIfaces = new Set();
+		this._openTooltipKey = null;
 		this._pendingNodes = new Set();
 		this._rafId = null;
 
@@ -313,6 +312,31 @@ return baseclass.extend({
 		if (!root || this.contentObserver)
 			return;
 
+		const closeAllTooltips = (exceptEl) => {
+			document.querySelectorAll('.cbi-tooltip-container.netora-tooltip-open').forEach((el) => {
+				if (el !== exceptEl)
+					el.classList.remove('netora-tooltip-open');
+			});
+			document.querySelectorAll('.netora-port-card[aria-expanded="true"]').forEach((card) => {
+				if (!exceptEl || !card.contains(exceptEl))
+					card.setAttribute('aria-expanded', 'false');
+			});
+			if (!exceptEl)
+				this._openTooltipKey = null;
+		};
+
+		if (!this._tooltipDocBound) {
+			this._tooltipDocBound = true;
+			document.addEventListener('click', (ev) => {
+				if (!ev.target.closest('.cbi-tooltip-container, .netora-port-card'))
+					closeAllTooltips(null);
+			});
+			document.addEventListener('keydown', (ev) => {
+				if (ev.key === 'Escape')
+					closeAllTooltips(null);
+			});
+		}
+
 		const isNestedTable = (el) => {
 			let p = el.parentElement;
 			while (p && p !== root) {
@@ -333,7 +357,6 @@ return baseclass.extend({
 			if (isNestedTable(table))
 				return;
 
-			/* Mark interface section tables for Argon-style responsive card layout */
 			if (table.classList.contains('cbi-section-table') && table.querySelector('.ifacebox'))
 				table.classList.add('netora-iface-table');
 
@@ -359,48 +382,50 @@ return baseclass.extend({
 			return label || card.getAttribute('data-port') || '';
 		};
 
+		/*
+		 * Argon-style port card:
+		 * Keep TX/RX summary visible by default inside the card.
+		 * Clicking or pressing Enter/Space toggles the detailed .cbi-tooltip panel.
+		 */
 		const enhancePortCard = (card) => {
 			if (card.dataset.netoraPortReady === 'true')
 				return;
 
 			const icon = card.querySelector('.ifacebox-body img[src*="/icons/port_"]');
-			const statsContainer = card.lastElementChild?.querySelector('.cbi-tooltip-container');
+			const tooltipBox = card.querySelector('.cbi-tooltip-container');
 
-			if (!icon || !statsContainer)
+			if (!icon)
 				return;
 
 			const portKey = getPortKey(card);
-			const isExpanded = portKey ? this._expandedPorts.has(portKey) : false;
-
-			statsContainer.classList.add('netora-port-stats');
-			statsContainer.hidden = !isExpanded;
+			const isOpen = Boolean(portKey && this._openTooltipKey === portKey);
 
 			card.classList.add('netora-port-card');
-			if (isExpanded)
-				card.classList.add('netora-port-expanded');
-
 			card.dataset.netoraPortReady = 'true';
 			card.setAttribute('tabindex', '0');
 			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+			card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+			if (tooltipBox) {
+				tooltipBox.classList.toggle('netora-tooltip-open', isOpen);
+			}
 
 			const toggleDetails = () => {
-				const expanded = card.classList.toggle('netora-port-expanded');
-				statsContainer.hidden = !expanded;
-				card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+				if (!tooltipBox)
+					return;
 
-				if (portKey) {
-					if (expanded)
-						this._expandedPorts.add(portKey);
-					else
-						this._expandedPorts.delete(portKey);
-				}
+				const willOpen = !tooltipBox.classList.contains('netora-tooltip-open');
+				closeAllTooltips(willOpen ? tooltipBox : null);
+				tooltipBox.classList.toggle('netora-tooltip-open', willOpen);
+				card.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+				this._openTooltipKey = willOpen ? portKey : null;
 			};
 
 			card.addEventListener('click', (ev) => {
-				if (ev.target.closest('a, button, input, select, textarea'))
+				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
 					return;
 
+				ev.stopPropagation();
 				toggleDetails();
 			});
 
@@ -413,87 +438,25 @@ return baseclass.extend({
 			});
 		};
 
-		const getIfaceKey = (card) => {
-			if (card.dataset.interface)
-				return card.dataset.interface;
-
-			if (card.id)
-				return card.id;
-
-			const strong = card.querySelector('.ifacebox-head strong');
-			if (strong && strong.textContent.trim())
-				return strong.textContent.trim();
-
-			const head = card.querySelector('.ifacebox-head');
-			return head ? head.textContent.trim() : '';
-		};
-
-		const enhanceInterfaceCard = (card) => {
-			if (card.dataset.netoraIfaceReady === 'true')
+		const enhanceTooltipContainer = (box) => {
+			if (box.dataset.netoraTooltipReady === 'true')
 				return;
 
-			if (card.querySelector('.ifacebox-body img[src*="/icons/port_"]'))
+			if (box.closest('.netora-port-card'))
 				return;
 
-			const body = card.querySelector('.ifacebox-body');
-			if (!body)
+			if (!box.querySelector('.cbi-tooltip'))
 				return;
 
-			const ifaceKey = getIfaceKey(card);
-			if (!ifaceKey)
-				return;
-
-			const statsNodes = Array.from(body.querySelectorAll('.ifacebadge, .cbi-tooltip-container')).filter((el) => {
-				const text = (el.textContent || '').trim();
-				return /\b(RX|TX)\b|Pkts|Packets|数据包|已接收|已发送/i.test(text);
-			});
-
-			if (statsNodes.length === 0)
-				return;
-
-			const isExpanded = this._expandedIfaces.has(ifaceKey);
-
-			statsNodes.forEach((node) => {
-				node.classList.add('netora-iface-stats');
-				node.hidden = !isExpanded;
-			});
-
-			card.classList.add('netora-iface-card');
-			if (isExpanded)
-				card.classList.add('netora-iface-expanded');
-
-			card.dataset.netoraIfaceReady = 'true';
-			card.dataset.netoraIfaceKey = ifaceKey;
-			card.setAttribute('tabindex', '0');
-			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-
-			const toggleIface = () => {
-				const expanded = card.classList.toggle('netora-iface-expanded');
-				statsNodes.forEach((node) => {
-					node.hidden = !expanded;
-				});
-				card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-
-				if (expanded)
-					this._expandedIfaces.add(ifaceKey);
-				else
-					this._expandedIfaces.delete(ifaceKey);
-			};
-
-			card.addEventListener('click', (ev) => {
-				if (ev.target.closest('a, button, input, select, textarea'))
+			box.dataset.netoraTooltipReady = 'true';
+			box.addEventListener('click', (ev) => {
+				if (ev.target.closest('.cbi-tooltip'))
 					return;
 
-				toggleIface();
-			});
-
-			card.addEventListener('keydown', (ev) => {
-				if (ev.key !== 'Enter' && ev.key !== ' ')
-					return;
-
-				ev.preventDefault();
-				toggleIface();
+				ev.stopPropagation();
+				const willOpen = !box.classList.contains('netora-tooltip-open');
+				closeAllTooltips(willOpen ? box : null);
+				box.classList.toggle('netora-tooltip-open', willOpen);
 			});
 		};
 
@@ -545,10 +508,10 @@ return baseclass.extend({
 				cards.forEach(enhancePortCard);
 			});
 
-			const ifaceCards = Array.from(node.querySelectorAll('.network-status-table .ifacebox'));
-			if (node.matches('.network-status-table .ifacebox'))
-				ifaceCards.push(node);
-			ifaceCards.forEach(enhanceInterfaceCard);
+			const tooltips = node.matches('.cbi-tooltip-container')
+				? [ node ]
+				: Array.from(node.querySelectorAll('.cbi-tooltip-container'));
+			tooltips.forEach(enhanceTooltipContainer);
 		};
 
 		const flushPending = () => {
