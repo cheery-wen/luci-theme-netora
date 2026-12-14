@@ -11,6 +11,9 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=Netora Theme
 LUCI_DEPENDS:=+luci-base
 
+PKG_VERSION:=1.0.0
+PKG_RELEASE:=1
+
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE NOTICE
 LUCI_URL:=https://github.com/cheery-wen/luci-theme-netora
