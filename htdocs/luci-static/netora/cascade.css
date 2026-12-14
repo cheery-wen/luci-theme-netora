@@ -1647,7 +1647,7 @@ input:not(.cbi-button):focus,
 
 [id^="cbi-apply-"] {
 	position: fixed;
-	z-index: 1200;
+	z-index: 1500;
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
@@ -1658,6 +1658,121 @@ input:not(.cbi-button):focus,
 	border: 1px solid var(--netora-border-strong);
 	border-radius: var(--netora-radius-md);
 	box-shadow: var(--netora-shadow-md);
+}
+
+/* LuCI 25.12 Modal Overlay & Save/Apply Progress Toast */
+#modal_overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1600;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 4.5rem 1rem 1rem 1rem;
+	background: rgba(15, 23, 42, 0.55);
+	overflow-y: auto;
+}
+
+#modal_overlay > .modal {
+	width: 100%;
+	max-width: 34rem;
+	padding: 1.15rem 1.25rem;
+	background: var(--netora-surface);
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+#modal_overlay > .modal > h4 {
+	margin: 0 0 0.65rem 0;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--netora-heading);
+}
+
+#modal_overlay > .modal > p {
+	margin: 0.35rem 0;
+}
+
+#modal_overlay > .modal .button-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+.spinning {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+
+.spinning::before {
+	content: "";
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	background: url("icons/spinner.svg") center/contain no-repeat;
+	animation: netora-spin 0.9s linear infinite;
+}
+
+/* Fix Save & Apply split-button dropdown arrow */
+.cbi-dropdown.btn,
+.cbi-dropdown.cbi-button {
+	display: inline-flex;
+	align-items: stretch;
+	padding: 0 !important;
+	overflow: visible;
+}
+
+.cbi-dropdown.btn > ul,
+.cbi-dropdown.cbi-button > ul {
+	flex: 1 1 auto;
+}
+
+.cbi-dropdown.btn > ul > li,
+.cbi-dropdown.cbi-button > ul > li {
+	padding: 0 0.85rem;
+	min-height: 32px;
+	color: inherit;
+}
+
+.cbi-dropdown.btn > .open,
+.cbi-dropdown.cbi-button > .open {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	padding: 0;
+	background: transparent;
+	border: 0;
+	border-left: 1px solid rgba(255, 255, 255, 0.28);
+	color: inherit;
+	font-size: 0;
+}
+
+.cbi-dropdown.btn > .open::before,
+.cbi-dropdown.cbi-button > .open::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	background-color: currentColor;
+	-webkit-mask-image: url("icons/chevron-down.svg");
+	mask-image: url("icons/chevron-down.svg");
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+.cbi-dropdown.btn > ul.dropdown > li,
+.cbi-dropdown.cbi-button > ul.dropdown > li {
+	color: var(--netora-text);
+	padding: 0.45rem 0.75rem;
 }
 
 /* ==========================================================================
@@ -1864,6 +1979,8 @@ input:not(.cbi-button):focus,
 
 	.netora-mobile-cards > .thead,
 	.netora-mobile-cards > thead,
+	.netora-mobile-cards .table-titles,
+	.netora-mobile-cards .netora-header-row,
 	.netora-mobile-cards .cbi-section-table-titles {
 		display: none !important;
 	}
