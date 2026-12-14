@@ -102,7 +102,9 @@ exit 0
 endef
 
 define Build/Prepare/luci-theme-netora
-	$(SED) 's/@PKG_VERSION@/$(PKG_VERSION)/g' $(PKG_BUILD_DIR)/ucode/template/themes/netora/footer.ut
+	$(SED) 's/@PKG_VERSION@/$(PKG_VERSION)/g; s/@PKG_RELEASE@/$(PKG_RELEASE)/g' \
+		$(PKG_BUILD_DIR)/ucode/template/themes/netora/header.ut \
+		$(PKG_BUILD_DIR)/ucode/template/themes/netora/footer.ut
 endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
