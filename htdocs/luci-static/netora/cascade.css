@@ -1665,12 +1665,20 @@ input:not(.cbi-button):focus,
 	position: fixed;
 	inset: 0;
 	z-index: 1600;
-	display: flex;
+	display: none;
 	align-items: flex-start;
 	justify-content: center;
 	padding: 4.5rem 1rem 1rem 1rem;
 	background: rgba(15, 23, 42, 0.55);
 	overflow-y: auto;
+}
+
+body.modal-overlay-active {
+	overflow: hidden;
+}
+
+body.modal-overlay-active #modal_overlay {
+	display: flex;
 }
 
 #modal_overlay > .modal {
