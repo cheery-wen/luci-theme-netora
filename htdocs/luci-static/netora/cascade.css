@@ -1053,27 +1053,29 @@ td > table > tbody > tr > td,
 body[data-page="admin-system-package-manager"] .cbi-progressbar,
 body[data-page="admin-system-package"] .cbi-progressbar,
 body[data-page="admin-system-opkg"] .cbi-progressbar,
+.controls .cbi-progressbar,
 .cbi-value-field .cbi-progressbar {
-	height: auto;
-	border: 0;
-	background: transparent;
-	overflow: visible;
-	display: flex;
-	flex-direction: column;
+	height: auto !important;
+	border: 0 !important;
+	background: transparent !important;
+	overflow: visible !important;
+	display: flex !important;
+	flex-direction: column !important;
 	gap: 0.35rem;
 }
 
 body[data-page="admin-system-package-manager"] .cbi-progressbar::before,
 body[data-page="admin-system-package"] .cbi-progressbar::before,
 body[data-page="admin-system-opkg"] .cbi-progressbar::before,
+.controls .cbi-progressbar::before,
 .cbi-value-field .cbi-progressbar::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: auto;
-	height: 16px;
+	content: "" !important;
+	position: absolute !important;
+	top: 0 !important;
+	left: 0 !important;
+	right: 0 !important;
+	bottom: auto !important;
+	height: 16px !important;
 	border: 1px solid var(--netora-border-strong);
 	border-radius: var(--netora-radius-sm);
 	background-color: var(--netora-surface-alt);
@@ -1083,25 +1085,27 @@ body[data-page="admin-system-opkg"] .cbi-progressbar::before,
 body[data-page="admin-system-package-manager"] .cbi-progressbar > div,
 body[data-page="admin-system-package"] .cbi-progressbar > div,
 body[data-page="admin-system-opkg"] .cbi-progressbar > div,
+.controls .cbi-progressbar > div,
 .cbi-value-field .cbi-progressbar > div {
 	position: relative;
 	z-index: 1;
-	height: 16px;
+	height: 16px !important;
 	border-radius: var(--netora-radius-sm);
 }
 
 body[data-page="admin-system-package-manager"] .cbi-progressbar::after,
 body[data-page="admin-system-package"] .cbi-progressbar::after,
 body[data-page="admin-system-opkg"] .cbi-progressbar::after,
+.controls .cbi-progressbar::after,
 .cbi-value-field .cbi-progressbar::after {
-	content: attr(title);
-	display: block;
+	content: attr(title) !important;
+	display: block !important;
 	font-size: 0.78rem;
 	font-weight: 500;
 	line-height: 1.4;
 	color: var(--netora-text-muted);
 	text-align: center;
-	white-space: normal;
+	white-space: normal !important;
 	overflow-wrap: anywhere;
 }
 
