@@ -1846,7 +1846,7 @@ input:not(.cbi-button):focus,
 }
 
 @media screen and (max-width: 640px) {
-	/* DHCP leases, wireless clients & device tables: clean zero-overflow cards */
+	/* Argon-style 2-column grid cards for DHCP leases, devices, wireless clients & tables */
 	.netora-mobile-cards-scroll {
 		border: 0 !important;
 		background: transparent !important;
@@ -1877,12 +1877,12 @@ input:not(.cbi-button):focus,
 	.netora-mobile-cards > .tbody > .tr,
 	.netora-mobile-cards > tbody > tr,
 	.netora-mobile-cards > .tr {
-		display: flex !important;
-		flex-direction: column;
-		gap: 0.35rem;
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.7rem 0.85rem;
 		width: 100% !important;
-		margin-bottom: 0.65rem;
-		padding: 0.7rem 0.85rem;
+		margin-bottom: 0.75rem;
+		padding: 0.85rem 0.9rem;
 		background: var(--netora-surface);
 		border: 1px solid var(--netora-border);
 		border-radius: var(--netora-radius-md);
@@ -1895,47 +1895,54 @@ input:not(.cbi-button):focus,
 		margin-bottom: 0;
 	}
 
+	.netora-mobile-cards > .tbody > .tr.placeholder,
+	.netora-mobile-cards > tbody > tr.placeholder,
+	.netora-mobile-cards > .tr.placeholder {
+		display: block !important;
+		height: auto !important;
+	}
+
 	.netora-mobile-cards > .tbody > .tr > .td,
 	.netora-mobile-cards > tbody > tr > td,
 	.netora-mobile-cards > .tr > .td {
 		display: flex !important;
+		flex-direction: column;
 		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0.75rem;
+		justify-content: flex-start;
+		gap: 0.2rem;
 		width: 100% !important;
 		min-width: 0 !important;
-		padding: 0.3rem 0 !important;
+		padding: 0 !important;
 		border: 0 !important;
-		border-top: 1px dashed var(--netora-border) !important;
 		white-space: normal !important;
-		text-align: right !important;
+		text-align: left !important;
 		overflow-wrap: anywhere;
 		word-break: break-word;
 	}
 
-	.netora-mobile-cards > .tbody > .tr > .td:first-child,
-	.netora-mobile-cards > tbody > tr > td:first-child,
-	.netora-mobile-cards > .tr > .td:first-child {
-		border-top: 0 !important;
-		padding-top: 0 !important;
-	}
-
 	.netora-mobile-cards .td[data-label]::before,
 	.netora-mobile-cards td[data-label]::before {
-		content: attr(data-label);
-		flex: 0 0 auto;
-		max-width: 42%;
+		content: attr(data-label) ":";
+		font-size: 0.76rem;
 		font-weight: 600;
 		color: var(--netora-text-muted);
 		text-align: left;
+		line-height: 1.3;
 	}
 
-	.netora-mobile-cards .cbi-section-actions {
-		justify-content: flex-end !important;
+	.netora-mobile-cards .cbi-section-actions,
+	.netora-mobile-cards .td:last-child:has(.cbi-button, .btn),
+	.netora-mobile-cards td:last-child:has(.cbi-button, .btn) {
+		grid-column: 1 / -1;
+		align-items: flex-end !important;
 		padding-top: 0.45rem !important;
+		border-top: 1px dashed var(--netora-border) !important;
 	}
 
 	.netora-mobile-cards .cbi-section-actions > div {
+		display: flex !important;
+		flex-wrap: wrap;
+		gap: 0.4rem;
 		width: 100%;
 		justify-content: flex-end;
 	}
