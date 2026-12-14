@@ -460,6 +460,23 @@ return baseclass.extend({
 			});
 		};
 
+		const hasHeaderRow = (table) => {
+			let headerRow = table.querySelector(
+				':scope > .thead > .tr, :scope > thead > tr, :scope > .tr.table-titles, :scope > .tr.cbi-section-table-titles, :scope > .tbody > .tr.table-titles, :scope > .tbody > .tr.cbi-section-table-titles'
+			);
+
+			if (!headerRow) {
+				const firstRow = table.querySelector(':scope > .tr:first-child, :scope > .tbody > .tr:first-child, :scope > tbody > tr:first-child');
+				if (firstRow && firstRow.querySelector(':scope > .th, :scope > th'))
+					headerRow = firstRow;
+			}
+
+			if (!headerRow)
+				return false;
+
+			return Array.from(headerRow.children).some((cell) => Boolean((cell.textContent || '').trim()));
+		};
+
 		const wrapTable = (table) => {
 			if (!table || !table.parentElement)
 				return;
@@ -471,7 +488,7 @@ return baseclass.extend({
 				return;
 
 			const isIfaceTable = table.classList.contains('cbi-section-table') && Boolean(table.querySelector('.ifacebox'));
-			const isMobileCardTable = !isIfaceTable && table.matches(mobileCardSelector);
+			const isMobileCardTable = !isIfaceTable && (table.matches(mobileCardSelector) || hasHeaderRow(table));
 
 			if (isIfaceTable)
 				table.classList.add('netora-iface-table');
