@@ -2217,28 +2217,28 @@ body.modal-overlay-active #modal_overlay {
 	}
 
 	/* Realtime Graphs (Load / Bandwidth / Wireless / Connections): Argon 2-col label-value rows */
-	body[data-page^="admin-status-realtime"] .netora-table-scroll {
+	body[data-page*="realtime"] .netora-table-scroll {
 		border: 0 !important;
 		background: transparent !important;
 		overflow-x: visible !important;
 	}
 
-	body[data-page^="admin-status-realtime"] .table,
-	body[data-page^="admin-status-realtime"] table {
+	body[data-page*="realtime"] .table,
+	body[data-page*="realtime"] table {
 		display: block !important;
 		width: 100% !important;
 		border: 0 !important;
 		background: transparent !important;
 	}
 
-	body[data-page^="admin-status-realtime"] .table > .tbody,
-	body[data-page^="admin-status-realtime"] table > tbody {
+	body[data-page*="realtime"] .table > .tbody,
+	body[data-page*="realtime"] table > tbody {
 		display: block !important;
 		width: 100% !important;
 	}
 
-	body[data-page^="admin-status-realtime"] .table .tr,
-	body[data-page^="admin-status-realtime"] table tr {
+	body[data-page*="realtime"] .table .tr,
+	body[data-page*="realtime"] table tr {
 		display: grid !important;
 		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 0.35rem 0.75rem;
@@ -2246,13 +2246,13 @@ body.modal-overlay-active #modal_overlay {
 		border-bottom: 1px solid var(--netora-border);
 	}
 
-	body[data-page^="admin-status-realtime"] .table .tr:last-child,
-	body[data-page^="admin-status-realtime"] table tr:last-child {
+	body[data-page*="realtime"] .table .tr:last-child,
+	body[data-page*="realtime"] table tr:last-child {
 		border-bottom: 0;
 	}
 
-	body[data-page^="admin-status-realtime"] .table .tr > .td,
-	body[data-page^="admin-status-realtime"] table tr > td {
+	body[data-page*="realtime"] .table .tr > .td,
+	body[data-page*="realtime"] table tr > td {
 		display: block !important;
 		width: auto !important;
 		padding: 0.1rem 0 !important;
@@ -2260,15 +2260,15 @@ body.modal-overlay-active #modal_overlay {
 		white-space: nowrap !important;
 	}
 
-	body[data-page^="admin-status-realtime"] .table .tr > .td:nth-child(odd),
-	body[data-page^="admin-status-realtime"] table tr > td:nth-child(odd) {
+	body[data-page*="realtime"] .table .tr > .td:nth-child(odd),
+	body[data-page*="realtime"] table tr > td:nth-child(odd) {
 		text-align: left !important;
 		color: var(--netora-text-muted);
 		font-weight: 500;
 	}
 
-	body[data-page^="admin-status-realtime"] .table .tr > .td:nth-child(even),
-	body[data-page^="admin-status-realtime"] table tr > td:nth-child(even) {
+	body[data-page*="realtime"] .table .tr > .td:nth-child(even),
+	body[data-page*="realtime"] table tr > td:nth-child(even) {
 		text-align: right !important;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
