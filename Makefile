@@ -101,6 +101,10 @@ esac
 exit 0
 endef
 
+define Build/Prepare/luci-theme-netora
+	$(SED) 's/@PKG_VERSION@/$(PKG_VERSION)/g' $(PKG_BUILD_DIR)/ucode/template/themes/netora/footer.ut
+endef
+
 include $(TOPDIR)/feeds/luci/luci.mk
 
 # call BuildPackage - OpenWrt buildroot signature
