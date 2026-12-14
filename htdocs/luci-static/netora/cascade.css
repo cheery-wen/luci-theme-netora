@@ -1448,34 +1448,35 @@ input:not(.cbi-button):focus,
 
 .cbi-tooltip-container {
 	position: relative;
-	cursor: help;
+	cursor: pointer;
 }
 
 .cbi-tooltip {
 	display: none;
 	position: absolute;
 	left: 50%;
-	top: calc(100% + 4px);
+	top: calc(100% + 6px);
 	transform: translateX(-50%);
-	min-width: 12rem;
+	min-width: 13rem;
 	max-width: min(24rem, calc(100vw - 2rem));
-	padding: 0.5rem 0.7rem;
-	background: var(--netora-surface);
-	color: var(--netora-text);
-	border: 1px solid var(--netora-border-strong);
-	border-radius: var(--netora-radius-sm);
-	box-shadow: var(--netora-shadow-md);
+	padding: 0.65rem 0.85rem;
+	background: #1e293b;
+	color: #f8fafc;
+	border: 1px solid #334155;
+	border-radius: var(--netora-radius-md);
+	box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
 	font-size: 0.78rem;
 	font-weight: 400;
-	line-height: 1.45;
+	line-height: 1.5;
 	text-align: left;
 	white-space: normal;
 	overflow-wrap: anywhere;
-	z-index: 1050;
+	z-index: 1100;
 }
 
 .cbi-tooltip-container:hover > .cbi-tooltip,
-.cbi-tooltip-container:focus-within > .cbi-tooltip {
+.cbi-tooltip-container:focus-within > .cbi-tooltip,
+.cbi-tooltip-container.netora-tooltip-open > .cbi-tooltip {
 	display: block;
 }
 
@@ -1752,6 +1753,28 @@ input:not(.cbi-button):focus,
 		box-shadow: var(--netora-shadow-sm);
 	}
 
+	/* Mobile floating tooltip: never overflows left or right edge */
+	.cbi-tooltip {
+		position: fixed !important;
+		left: 0.75rem !important;
+		right: 0.75rem !important;
+		bottom: 1rem !important;
+		top: auto !important;
+		transform: none !important;
+		width: auto !important;
+		min-width: 0 !important;
+		max-width: none !important;
+		max-height: 60vh;
+		overflow-y: auto;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .td,
+	.netora-iface-table .cbi-section-table-row > .td * {
+		white-space: normal !important;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+
 	.netora-iface-table .cbi-section-table-row > .td {
 		display: block !important;
 		width: 100% !important;
@@ -1759,7 +1782,6 @@ input:not(.cbi-button):focus,
 		padding: 0 !important;
 		border: 0 !important;
 		text-align: left !important;
-		overflow-wrap: anywhere;
 	}
 
 	.netora-iface-table .cbi-section-table-row .ifacebox {
