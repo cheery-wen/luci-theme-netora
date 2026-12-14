@@ -1446,10 +1446,37 @@ input:not(.cbi-button):focus,
 	min-width: 32px;
 }
 
+.cbi-tooltip-container {
+	position: relative;
+	cursor: help;
+}
+
 .cbi-tooltip {
+	display: none;
+	position: absolute;
+	left: 50%;
+	top: calc(100% + 4px);
+	transform: translateX(-50%);
+	min-width: 12rem;
 	max-width: min(24rem, calc(100vw - 2rem));
+	padding: 0.5rem 0.7rem;
+	background: var(--netora-surface);
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	box-shadow: var(--netora-shadow-md);
+	font-size: 0.78rem;
+	font-weight: 400;
+	line-height: 1.45;
+	text-align: left;
+	white-space: normal;
 	overflow-wrap: anywhere;
 	z-index: 1050;
+}
+
+.cbi-tooltip-container:hover > .cbi-tooltip,
+.cbi-tooltip-container:focus-within > .cbi-tooltip {
+	display: block;
 }
 
 /* CBI Dropdown */
@@ -1693,28 +1720,30 @@ input:not(.cbi-button):focus,
 }
 
 @media screen and (max-width: 768px) {
-	/* Network -> Interfaces: Argon-style stacked mobile cards (zero overflow) */
-	body[data-page="admin-network-network"] .netora-section-table-scroll {
-		border: 0;
-		background: transparent;
-		overflow-x: visible;
+	/* Network -> Interfaces: Argon-style 2-column card + bottom action buttons */
+	.netora-iface-table-scroll {
+		border: 0 !important;
+		background: transparent !important;
+		overflow-x: visible !important;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table {
-		display: block;
-		width: 100%;
-		border: 0;
-		background: transparent;
+	.netora-iface-table {
+		display: block !important;
+		width: 100% !important;
+		min-width: 0 !important;
+		border: 0 !important;
+		background: transparent !important;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-titles {
-		display: none;
+	.netora-iface-table .cbi-section-table-titles {
+		display: none !important;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-row {
-		display: flex;
-		flex-direction: column;
-		gap: 0.65rem;
+	.netora-iface-table .cbi-section-table-row {
+		display: grid !important;
+		grid-template-columns: minmax(6.75rem, 8.25rem) minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: start;
 		margin-bottom: 0.85rem;
 		padding: 0.85rem;
 		background: var(--netora-surface);
@@ -1723,25 +1752,37 @@ input:not(.cbi-button):focus,
 		box-shadow: var(--netora-shadow-sm);
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-row > .td {
-		display: block;
+	.netora-iface-table .cbi-section-table-row > .td {
+		display: block !important;
 		width: 100% !important;
-		padding: 0;
-		border: 0;
+		min-width: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
 		text-align: left !important;
+		overflow-wrap: anywhere;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-row .ifacebox {
+	.netora-iface-table .cbi-section-table-row .ifacebox {
 		width: 100%;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-row > .cbi-section-actions > div {
-		width: 100%;
-		justify-content: flex-start;
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions {
+		grid-column: 1 / -1;
+		padding-top: 0.5rem !important;
+		border-top: 1px solid var(--netora-border) !important;
 	}
 
-	body[data-page="admin-network-network"] .cbi-section-table > .tr.cbi-section-table-row > .cbi-section-actions .cbi-button {
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions > div {
+		display: flex !important;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		width: 100%;
+		justify-content: flex-end;
+	}
+
+	.netora-iface-table .cbi-section-table-row > .cbi-section-actions .cbi-button {
 		flex: 1 1 auto;
+		min-width: 4.25rem;
 	}
 }
 
