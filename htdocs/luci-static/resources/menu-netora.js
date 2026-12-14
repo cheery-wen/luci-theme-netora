@@ -535,68 +535,20 @@ return baseclass.extend({
 			wrapper.appendChild(table);
 		};
 
-		const getPortKey = (card) => {
-			const head = card.querySelector('.ifacebox-head');
-			const label = head ? head.textContent.trim() : '';
-			return label || card.getAttribute('data-port') || '';
-		};
-
 		/*
-		 * Argon-style port card:
-		 * Keep TX/RX summary visible by default inside the card.
-		 * Clicking or pressing Enter/Space toggles the detailed .cbi-tooltip panel.
+		 * Bootstrap-style compact port card:
+		 * Keep TX/RX summary visible inside the card without popup tooltip panels.
 		 */
 		const enhancePortCard = (card) => {
 			if (card.dataset.netoraPortReady === 'true')
 				return;
 
 			const icon = card.querySelector('.ifacebox-body img[src*="/icons/port_"]');
-			const tooltipBox = card.querySelector('.cbi-tooltip-container');
-
 			if (!icon)
 				return;
 
-			const portKey = getPortKey(card);
-			const isOpen = Boolean(portKey && this._openTooltipKey === portKey);
-
 			card.classList.add('netora-port-card');
 			card.dataset.netoraPortReady = 'true';
-			card.setAttribute('tabindex', '0');
-			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-
-			if (tooltipBox)
-				tooltipBox.classList.toggle('netora-tooltip-open', isOpen);
-
-			const toggleDetails = () => {
-				if (!tooltipBox)
-					return;
-
-				const willOpen = !tooltipBox.classList.contains('netora-tooltip-open');
-				closeAllTooltips(willOpen ? tooltipBox : null);
-				tooltipBox.classList.toggle('netora-tooltip-open', willOpen);
-				card.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-				this._openTooltipKey = willOpen ? portKey : null;
-			};
-
-			card.addEventListener('click', (ev) => {
-				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
-					return;
-
-				ev.stopPropagation();
-				toggleDetails();
-			});
-
-			card.addEventListener('keydown', (ev) => {
-				if (ev.key !== 'Enter' && ev.key !== ' ')
-					return;
-
-				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
-					return;
-
-				ev.preventDefault();
-				toggleDetails();
-			});
 		};
 
 		const enhanceTooltipContainer = (box) => {
