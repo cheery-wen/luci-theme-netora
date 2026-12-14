@@ -1,68 +1,41 @@
-# Netora LuCI Theme (`luci-theme-netora`)
+Netora — OpenWrt LuCI 主题
 
-面向官方 **OpenWrt 25.12** 及后续兼容版本的现代响应式 LuCI 主题，基于 LuCI Ucode 模板与原生前端架构构建。
+Netora 是一款面向 OpenWrt 25.12 的现代化 LuCI 主题，采用简洁的界面设计和响应式布局，让路由器管理更加直观、舒适。
 
-## 核心特性
+主要功能
 
-- **独立品牌与零第三方字体依赖**：原创网络节点与路由器几何品牌标识、浅色/深色 Logo、多分辨率 `favicon.ico` 及统一规范的 SVG 图标集；移除旧版图标字体与未核实授权字体，采用轻量系统原生字体栈与等宽数字对齐（`tabular-nums`）。
-- **全尺寸响应式布局**：适配桌面、平板与手机；顶部导航、可折叠深蓝侧边栏、内容卡片、表单与标签页自适应缩放，宽表格使用独立横向滚动容器（`.netora-table-scroll`），避免页面级横向溢出。
-- **物理端口与网络接口交互**：
-  - 物理端口采用响应式网格，默认展示名称与连接状态，点击或使用键盘 `Enter` / `Space` 展开/收起上传下载统计，并在 LuCI 定时刷新时保持展开状态。
-  - 逻辑网络接口卡片按接口标识独立关联 DOM，默认展示协议、状态、设备与 IPv4/IPv6 地址，按需展开 TX/RX 与数据包统计。
-- **官方 LuCI 25.12 完整兼容**：
-  - 适配 `status_leases`、`status_leases4`、`status_leases6`、`status_self_generated`、`lease4_status_table`、`lease6_status_table`、`self_generated_status_table`、`wifi_assoclist_table` 等表格。
-  - 修复系统设置页与备份/升级页（`admin/system/system`、`admin/system/flash`）标签面板同时堆叠显示的问题，严格遵循 `[data-tab-active]` 显示规范。
-  - 内存与存储进度条统一 `16px` 高度，不覆盖官方动态计算的宽度比例。
+- 独立品牌标识及配套 SVG 图标。
+- 支持桌面、平板和手机自适应布局。
+- 支持浅色与深色界面。
+- 可折叠侧边菜单。
+- 优化网络接口、物理端口及 DHCP 信息展示。
+- 优化系统状态、内存和存储信息展示。
+- 适配 OpenWrt 25.12 官方 LuCI。
 
-## 目录结构
+安装
 
-```text
-luci-theme-netora/
-├── .github/workflows/build.yml
-├── htdocs/luci-static/
-│   ├── netora/
-│   │   ├── icons/*.svg
-│   │   ├── cascade.css
-│   │   └── favicon.ico
-│   └── resources/menu-netora.js
-├── root/etc/uci-defaults/30_luci-theme-netora
-├── ucode/template/themes/netora/
-│   ├── header.ut
-│   └── footer.ut
-├── LICENSE
-├── Makefile
-├── NOTICE
-└── README.md
-```
+下载对应的安装包：
 
-## 构建与安装
+APK：
 
-### 1. 使用 OpenWrt 25.12 SDK 编译
+apk add --allow-untrusted luci-theme-netora*.apk
 
-```sh
-# 在 OpenWrt 25.12 SDK 根目录执行
-./scripts/feeds update -a
-./scripts/feeds install -a
-cp -r /path/to/luci-theme-netora package/luci-theme-netora
-make defconfig
-make package/luci-theme-netora/compile V=s
-```
+IPK：
 
-也可直接推送到 GitHub 仓库后使用 `.github/workflows/build.yml` 自动触发 **OpenWrt 25.12.6 x86_64 SDK** 构建并下载编译产物 `luci-theme-netora-openwrt-25.12.6-x86_64`。
+opkg install luci-theme-netora*.ipk
 
-### 2. 安装与旧主题迁移
+安装后，在 LuCI 的「系统 → 系统 → 语言和界面」中选择 Netora。
 
-- **OpenWrt 25.12（apk）**：
-  ```sh
-  apk add --allow-untrusted luci-theme-netora*.apk
-  ```
-- **兼容 opkg**：
-  ```sh
-  opkg install luci-theme-netora*.ipk
-  ```
-- 安装脚本会自动注册 `luci.themes.Netora='/luci-static/netora'`；若系统此前使用已移除的旧主题导致 `luci.main.mediaurlbase` 指向无效路径，安装阶段会自动安全迁移至 `/luci-static/netora` 并清理 LuCI 缓存，避免无法进入 Web 界面。
-- 卸载时若当前主题为 Netora，将自动回退至 `bootstrap` 或系统内其他可用主题。
+编译
 
-## 版权与许可证
+项目提供 GitHub Actions 自动构建流程，可在仓库 Actions 页面手动触发构建。
 
-本项目采用 **Apache License 2.0** 开源，详细版权与组件归属说明请参阅 `LICENSE` 与 `NOTICE`。
+许可证
+
+本项目采用 Apache-2.0 许可证，详细信息请参阅 "LICENSE" 和 "NOTICE"。
+
+项目地址
+
+https://github.com/cheery-wen/luci-theme-netora
+
+Netora — A clearer view of your network.
