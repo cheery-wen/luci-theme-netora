@@ -2035,6 +2035,12 @@ body.modal-overlay-active #modal_overlay {
 
 	.netora-mobile-cards > .thead,
 	.netora-mobile-cards > thead,
+	.netora-mobile-cards > .tr.table-titles,
+	.netora-mobile-cards > .tbody > .tr.table-titles,
+	.netora-mobile-cards > .tr.netora-header-row,
+	.netora-mobile-cards > .tbody > .tr.netora-header-row,
+	.netora-mobile-cards > .tr.cbi-section-table-titles,
+	.netora-mobile-cards > .tbody > .tr.cbi-section-table-titles,
 	.netora-mobile-cards .table-titles,
 	.netora-mobile-cards .netora-header-row,
 	.netora-mobile-cards .cbi-section-table-titles {
@@ -2047,9 +2053,9 @@ body.modal-overlay-active #modal_overlay {
 		width: 100% !important;
 	}
 
-	.netora-mobile-cards > .tbody > .tr,
-	.netora-mobile-cards > tbody > tr,
-	.netora-mobile-cards > .tr {
+	.netora-mobile-cards > .tbody > .tr:not(.table-titles):not(.cbi-section-table-titles):not(.netora-header-row),
+	.netora-mobile-cards > tbody > tr:not(.table-titles):not(.cbi-section-table-titles):not(.netora-header-row),
+	.netora-mobile-cards > .tr:not(.table-titles):not(.cbi-section-table-titles):not(.netora-header-row) {
 		display: grid !important;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.7rem 0.85rem;
@@ -2131,6 +2137,37 @@ body.modal-overlay-active #modal_overlay {
 		gap: 0.4rem;
 		width: 100%;
 		justify-content: flex-end;
+	}
+
+	.netora-mobile-cards .netora-full-row,
+	.netora-mobile-cards td[colspan] {
+		grid-column: 1 / -1;
+	}
+
+	.netora-mobile-cards .netora-bar-container::before {
+		flex: 1 0 100%;
+	}
+
+	.netora-mobile-cards .netora-bar-container {
+		display: flex !important;
+		flex-wrap: wrap !important;
+		gap: 0.3rem !important;
+		width: 100% !important;
+		white-space: normal !important;
+	}
+
+	.netora-mobile-cards .netora-bar-container > * {
+		width: auto !important;
+		min-width: max-content !important;
+		max-width: 100% !important;
+		flex: 1 1 auto !important;
+		float: none !important;
+		white-space: nowrap !important;
+		padding: 0.25rem 0.5rem !important;
+		border-radius: var(--netora-radius-sm);
+		word-break: normal !important;
+		overflow-wrap: normal !important;
+		text-align: center !important;
 	}
 }
 
