@@ -161,6 +161,24 @@ return baseclass.extend({
 
 					const expanded = sublist.style.display !== 'none';
 
+					if (!expanded) {
+						ul.querySelectorAll(':scope > li.slide').forEach((otherLi) => {
+							if (otherLi === li)
+								return;
+
+							const otherLink = otherLi.querySelector(':scope > a.menu');
+							const otherSub = otherLi.querySelector(':scope > ul.slide-menu');
+
+							if (otherSub)
+								otherSub.style.display = 'none';
+							if (otherLink) {
+								otherLink.classList.remove('active');
+								otherLink.setAttribute('aria-expanded', 'false');
+							}
+							otherLi.classList.remove('active');
+						});
+					}
+
 					sublist.style.display = expanded ? 'none' : 'block';
 					link.classList.toggle('active', !expanded);
 					li.classList.toggle('active', !expanded);
