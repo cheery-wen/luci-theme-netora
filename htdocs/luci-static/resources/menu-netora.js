@@ -361,9 +361,20 @@ return baseclass.extend({
 		].join(', ');
 
 		const applyTableLabels = (table) => {
-			const headerRow = table.querySelector(':scope > .thead > .tr, :scope > thead > tr, :scope > .tr.cbi-section-table-titles, :scope > .tbody > .tr.cbi-section-table-titles');
+			let headerRow = table.querySelector(
+				':scope > .thead > .tr, :scope > thead > tr, :scope > .tr.table-titles, :scope > .tr.cbi-section-table-titles, :scope > .tbody > .tr.table-titles, :scope > .tbody > .tr.cbi-section-table-titles'
+			);
+
+			if (!headerRow) {
+				const firstRow = table.querySelector(':scope > .tr:first-child, :scope > .tbody > .tr:first-child, :scope > tbody > tr:first-child');
+				if (firstRow && firstRow.querySelector(':scope > .th, :scope > th'))
+					headerRow = firstRow;
+			}
+
 			if (!headerRow)
 				return;
+
+			headerRow.classList.add('netora-header-row');
 
 			const headers = Array.from(headerRow.children).map((cell) =>
 				(cell.textContent || '').trim()
@@ -374,7 +385,7 @@ return baseclass.extend({
 
 			const rows = table.querySelectorAll(':scope > .tbody > .tr, :scope > tbody > tr, :scope > .tr');
 			rows.forEach((row) => {
-				if (row === headerRow || row.classList.contains('cbi-section-table-titles') || row.classList.contains('placeholder'))
+				if (row === headerRow || row.classList.contains('netora-header-row') || row.classList.contains('table-titles') || row.classList.contains('cbi-section-table-titles') || row.classList.contains('placeholder'))
 					return;
 
 				Array.from(row.children).forEach((cell, idx) => {
