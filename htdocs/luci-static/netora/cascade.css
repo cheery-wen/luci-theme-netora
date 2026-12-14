@@ -856,11 +856,13 @@ fieldset > legend {
 }
 
 [data-tab][data-tab-active="false"],
+[data-tab][data-tab-title]:not([data-tab-active="true"]),
 .cbi-tabcontainer > [data-tab]:not([data-tab-active="true"]) {
 	display: none !important;
 }
 
-[data-tab][data-tab-active="true"] {
+[data-tab][data-tab-title][data-tab-active="true"],
+.cbi-tabcontainer > [data-tab][data-tab-active="true"] {
 	display: block;
 }
 
