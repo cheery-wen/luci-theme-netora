@@ -399,6 +399,24 @@ return baseclass.extend({
 				const hasAction = cell.classList.contains('cbi-section-actions') ||
 					(isLast && Boolean(cell.querySelector('.cbi-button, .btn')));
 				cell.classList.toggle('netora-actions-cell', hasAction);
+
+				const colspan = parseInt(cell.getAttribute('colspan') || '1', 10);
+				const barParent = Array.from(cell.querySelectorAll('div, span, p')).find((el) => {
+					const styledKids = Array.from(el.children).filter((c) => {
+						const st = c.getAttribute('style') || '';
+						return st.includes('width') && st.includes('background');
+					});
+					return styledKids.length >= 2;
+				});
+				const directStyledKids = Array.from(cell.children).filter((c) => {
+					const st = c.getAttribute('style') || '';
+					return st.includes('width') && st.includes('background');
+				});
+
+				if (colspan > 1 || barParent || directStyledKids.length >= 2) {
+					cell.classList.add('netora-full-row');
+					(barParent || cell).classList.add('netora-bar-container');
+				}
 			});
 		};
 
