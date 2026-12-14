@@ -33,7 +33,7 @@
 	<meta name="apple-mobile-web-app-title"
 		content="{{ striptags(boardinfo.hostname ?? '?') }} - Netora">
 
-	<link rel="stylesheet" href="{{ media }}/cascade.css">
+	<link rel="stylesheet" href="{{ media }}/cascade.css?v=@PKG_VERSION@-@PKG_RELEASE@">
 	<link rel="shortcut icon" href="{{ media }}/favicon.ico">
 	<link rel="icon" href="{{ media }}/icons/logo-mark.svg" type="image/svg+xml">
 
