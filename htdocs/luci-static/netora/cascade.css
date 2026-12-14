@@ -1,0 +1,1608 @@
+/**
+ * Netora LuCI Theme
+ * Modern responsive theme for official OpenWrt 25.12+
+ *
+ * Copyright (C) 2026 Netora Theme Contributors
+ * Licensed under the Apache License, Version 2.0
+ *
+ * Structural LuCI/CBI layout conventions adapted from:
+ * - OpenWrt LuCI (Apache-2.0)
+ * - luci-theme-bootstrap & luci-theme-material (Apache-2.0)
+ */
+
+:root {
+	--netora-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+	--netora-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+	--netora-header-bg: linear-gradient(90deg, #1e40af 0%, #2563eb 100%);
+	--netora-header-solid: #1e40af;
+	--netora-header-height: 60px;
+
+	--netora-sidebar-bg: #131b2e;
+	--netora-sidebar-hover: #1e293b;
+	--netora-sidebar-active: #1d4ed8;
+	--netora-sidebar-text: #cbd5e1;
+	--netora-sidebar-muted: #94a3b8;
+	--netora-sidebar-width: 16.5rem;
+
+	--netora-bg: #f1f5f9;
+	--netora-surface: #ffffff;
+	--netora-surface-alt: #f8fafc;
+	--netora-border: #e2e8f0;
+	--netora-border-strong: #cbd5e1;
+
+	--netora-text: #1e293b;
+	--netora-text-muted: #475569;
+	--netora-heading: #0f172a;
+
+	--netora-primary: #2563eb;
+	--netora-primary-hover: #1d4ed8;
+	--netora-accent: #38bdf8;
+
+	--netora-success: #16a34a;
+	--netora-success-bg: #dcfce7;
+	--netora-success-text: #15803d;
+
+	--netora-warning: #d97706;
+	--netora-warning-bg: #fef3c7;
+	--netora-warning-text: #b45309;
+
+	--netora-danger: #dc2626;
+	--netora-danger-bg: #fee2e2;
+	--netora-danger-text: #b91c1c;
+
+	--netora-info: #0284c7;
+	--netora-info-bg: #e0f2fe;
+	--netora-info-text: #0369a1;
+
+	--netora-radius-sm: 4px;
+	--netora-radius-md: 6px;
+	--netora-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+	--netora-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   1. Base Reset & Typography
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	position: relative;
+	height: 100%;
+	font-size: 16px;
+	-webkit-text-size-adjust: 100%;
+	-ms-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	font-family: var(--netora-font-sans);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--netora-text);
+	background-color: var(--netora-bg);
+	overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+	font-family: var(--netora-font-sans);
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--netora-heading);
+	margin: 0;
+}
+
+h1 {
+	font-size: 1.35rem;
+	padding-bottom: 0.65rem;
+	border-bottom: 1px solid var(--netora-border);
+	margin-bottom: 1rem;
+}
+
+h2 {
+	font-size: 1.1rem;
+	margin: 1rem 0 0.5rem 0;
+	padding-bottom: 0.4rem;
+}
+
+h3 {
+	font-size: 0.95rem;
+	margin: 0.5rem 0;
+}
+
+a {
+	color: var(--netora-primary);
+	text-decoration: none;
+}
+
+a:hover {
+	color: var(--netora-primary-hover);
+	text-decoration: underline;
+}
+
+em {
+	font-style: normal;
+}
+
+strong {
+	font-weight: 600;
+}
+
+li {
+	list-style: none;
+}
+
+code,
+pre,
+.uci-change-list {
+	font-family: var(--netora-font-mono);
+}
+
+code {
+	color: var(--netora-primary-hover);
+	background: var(--netora-surface-alt);
+	padding: 0.1rem 0.35rem;
+	border-radius: var(--netora-radius-sm);
+	font-size: 0.82rem;
+}
+
+pre {
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+abbr {
+	cursor: help;
+	text-decoration: underline dotted;
+	color: var(--netora-info-text);
+}
+
+hr {
+	margin: 1rem 0;
+	border: 0;
+	border-top: 1px solid var(--netora-border);
+}
+
+.hidden,
+[hidden] {
+	display: none !important;
+}
+
+.left { text-align: left !important; }
+.right { text-align: right !important; }
+.center { text-align: center !important; }
+.inline { display: inline; }
+.nowrap:not(.td) { white-space: nowrap; }
+
+[disabled="disabled"],
+:disabled {
+	pointer-events: none;
+}
+
+/* ==========================================================================
+   2. Header & Top Navigation
+   ========================================================================== */
+
+header {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	width: 100%;
+	height: var(--netora-header-height);
+	background: var(--netora-header-bg);
+	color: #ffffff;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+	z-index: 101;
+}
+
+header > .fill,
+header > .fill > .container {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+header > .fill > .container > .brand {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--netora-sidebar-width);
+	height: 100%;
+	padding: 0 1rem;
+	background: var(--netora-sidebar-bg);
+	color: #ffffff;
+	text-decoration: none;
+	flex-shrink: 0;
+}
+
+header > .fill > .container > .brand:hover {
+	text-decoration: none;
+}
+
+header > .fill > .container > .brand img {
+	display: block;
+	max-width: 100%;
+	max-height: 36px;
+	width: auto;
+	height: auto;
+}
+
+.showSide {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 3.5rem;
+	height: 100%;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.showSide:hover {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.showSide:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: -3px;
+}
+
+.showSide img {
+	display: block;
+	width: 20px;
+	height: 20px;
+	filter: brightness(0) invert(1);
+}
+
+.pull-right {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-left: auto;
+	padding-right: 1rem;
+}
+
+#xhr_poll_status {
+	display: inline-flex;
+	align-items: center;
+	cursor: pointer;
+}
+
+#xhr_poll_status:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: 2px;
+	border-radius: var(--netora-radius-sm);
+}
+
+.label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0.28rem 0.65rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: #ffffff !important;
+	text-transform: uppercase;
+	white-space: nowrap;
+	background-color: #64748b;
+	border-radius: var(--netora-radius-sm);
+	line-height: 1.2;
+}
+
+.label.success,
+#xhr_poll_status > .label.success {
+	background-color: var(--netora-success) !important;
+	color: #ffffff !important;
+}
+
+.label.warning {
+	background-color: var(--netora-warning) !important;
+	color: #ffffff !important;
+}
+
+.label.danger {
+	background-color: var(--netora-danger) !important;
+	color: #ffffff !important;
+}
+
+.notice {
+	background-color: var(--netora-info);
+	color: #ffffff;
+}
+
+/* ==========================================================================
+   3. Main Layout & Sidebar Navigation
+   ========================================================================== */
+
+.main {
+	position: relative;
+	top: var(--netora-header-height);
+	width: 100%;
+	min-height: calc(100% - var(--netora-header-height));
+	display: flex;
+}
+
+.main > .loading {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: rgba(241, 245, 249, 0.92);
+}
+
+.main > .loading > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.85rem 1.25rem;
+	background: var(--netora-surface);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	box-shadow: var(--netora-shadow-md);
+	color: var(--netora-text);
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+
+.main > .loading .loading-img {
+	width: 20px;
+	height: 20px;
+	animation: netora-spin 0.9s linear infinite;
+}
+
+@keyframes netora-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+
+.main-left {
+	position: fixed;
+	top: var(--netora-header-height);
+	bottom: 0;
+	left: 0;
+	width: var(--netora-sidebar-width);
+	background-color: var(--netora-sidebar-bg);
+	overflow-x: hidden;
+	overflow-y: auto;
+	z-index: 100;
+	transition: width 0.2s ease, visibility 0.2s ease;
+	border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.main-right {
+	margin-left: var(--netora-sidebar-width);
+	width: calc(100% - var(--netora-sidebar-width));
+	min-width: 0;
+	min-height: calc(100vh - var(--netora-header-height));
+	display: flex;
+	flex-direction: column;
+	background-color: var(--netora-bg);
+}
+
+#maincontent {
+	flex: 1 0 auto;
+	min-width: 0;
+	max-width: 100%;
+	background-color: var(--netora-bg);
+}
+
+#maincontent > .container {
+	margin: 1.5rem 1.75rem;
+	min-width: 0;
+	max-width: calc(100% - 3.5rem);
+}
+
+#maincontent img {
+	max-width: 100%;
+	height: auto;
+}
+
+.darkMask {
+	position: fixed;
+	top: var(--netora-header-height);
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-color: rgba(15, 23, 42, 0.55);
+	z-index: 99;
+	display: none;
+}
+
+/* Sidebar Navigation */
+.main > .main-left > .nav {
+	margin: 0.75rem 0 2rem 0;
+	padding: 0 0.5rem;
+	font-size: 0.9rem;
+}
+
+.main > .main-left > .nav > li {
+	margin-bottom: 0.15rem;
+}
+
+.main > .main-left > .nav > li > a {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	padding: 0.65rem 0.9rem;
+	color: var(--netora-sidebar-text);
+	border-radius: var(--netora-radius-md);
+	font-weight: 500;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.main > .main-left > .nav > li > a:hover,
+.main > .main-left > .nav > .slide > .menu:hover {
+	background-color: var(--netora-sidebar-hover);
+	color: #ffffff;
+	text-decoration: none;
+}
+
+.main > .main-left > .nav > li.active > a,
+.main > .main-left > .nav > .slide > a.menu.active {
+	background-color: rgba(37, 99, 235, 0.22);
+	color: #ffffff;
+}
+
+/* Netora SVG Menu Icons via CSS Mask */
+.main > .main-left > .nav > li > a::before {
+	content: "";
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	background-color: var(--netora-sidebar-muted);
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-image: url("icons/services.svg");
+	mask-image: url("icons/services.svg");
+}
+
+.main > .main-left > .nav > li > a[data-name="status"]::before,
+.main > .main-left > .nav > li > a[data-title="Status"]::before {
+	-webkit-mask-image: url("icons/status.svg");
+	mask-image: url("icons/status.svg");
+	background-color: #60a5fa;
+}
+
+.main > .main-left > .nav > li > a[data-name="system"]::before,
+.main > .main-left > .nav > li > a[data-title="System"]::before {
+	-webkit-mask-image: url("icons/system.svg");
+	mask-image: url("icons/system.svg");
+	background-color: #fb923c;
+}
+
+.main > .main-left > .nav > li > a[data-name="network"]::before,
+.main > .main-left > .nav > li > a[data-title="Network"]::before {
+	-webkit-mask-image: url("icons/network.svg");
+	mask-image: url("icons/network.svg");
+	background-color: #a78bfa;
+}
+
+.main > .main-left > .nav > li > a[data-name="vpn"]::before,
+.main > .main-left > .nav > li > a[data-title="VPN"]::before {
+	-webkit-mask-image: url("icons/vpn.svg");
+	mask-image: url("icons/vpn.svg");
+	background-color: #2dd4bf;
+}
+
+.main > .main-left > .nav > li > a[data-name="services"]::before,
+.main > .main-left > .nav > li > a[data-title="Services"]::before {
+	-webkit-mask-image: url("icons/services.svg");
+	mask-image: url("icons/services.svg");
+	background-color: #38bdf8;
+}
+
+.main > .main-left > .nav > li > a[data-name="nas"]::before,
+.main > .main-left > .nav > li > a[data-title="NAS"]::before {
+	-webkit-mask-image: url("icons/nas.svg");
+	mask-image: url("icons/nas.svg");
+	background-color: #fbbf24;
+}
+
+.main > .main-left > .nav > li > a[data-name="docker"]::before,
+.main > .main-left > .nav > li > a[data-title="Docker"]::before {
+	-webkit-mask-image: url("icons/docker.svg");
+	mask-image: url("icons/docker.svg");
+	background-color: #4ade80;
+}
+
+.main > .main-left > .nav > li > a[data-name="statistics"]::before,
+.main > .main-left > .nav > li > a[data-title="Statistics"]::before,
+.main > .main-left > .nav > li > a[data-name="nlbwmon"]::before,
+.main > .main-left > .nav > li > a[data-title="Bandwidth Monitor"]::before {
+	-webkit-mask-image: url("icons/statistics.svg");
+	mask-image: url("icons/statistics.svg");
+	background-color: #38bdf8;
+}
+
+.main > .main-left > .nav > li > a[data-name="control"]::before,
+.main > .main-left > .nav > li > a[data-title="Control"]::before {
+	-webkit-mask-image: url("icons/control.svg");
+	mask-image: url("icons/control.svg");
+	background-color: #34d399;
+}
+
+.main > .main-left > .nav > li > a[data-name="qos"]::before,
+.main > .main-left > .nav > li > a[data-title="QOS"]::before {
+	-webkit-mask-image: url("icons/qos.svg");
+	mask-image: url("icons/qos.svg");
+	background-color: #f472b6;
+}
+
+.main > .main-left > .nav > li > a[data-name="logout"]::before,
+.main > .main-left > .nav > li > a[data-title="Logout"]::before {
+	-webkit-mask-image: url("icons/logout.svg");
+	mask-image: url("icons/logout.svg");
+	background-color: #f87171;
+}
+
+.main > .main-left > .nav > li > a[data-name="reboot"]::before,
+.main > .main-left > .nav > li > a[data-title="Reboot"]::before {
+	-webkit-mask-image: url("icons/reboot.svg");
+	mask-image: url("icons/reboot.svg");
+	background-color: #fbbf24;
+}
+
+/* Submenu chevron */
+.main > .main-left > .nav > .slide > a.menu::after {
+	content: "";
+	margin-left: auto;
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	background-color: var(--netora-sidebar-muted);
+	-webkit-mask-image: url("icons/chevron-down.svg");
+	mask-image: url("icons/chevron-down.svg");
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	transition: transform 0.2s ease;
+}
+
+.main > .main-left > .nav > .slide > a.menu[aria-expanded="true"]::after {
+	transform: rotate(180deg);
+}
+
+/* Submenu items */
+.slide-menu {
+	margin: 0.2rem 0 0.4rem 0;
+	padding-left: 0;
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li {
+	position: relative;
+	margin: 0.1rem 0;
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li > a {
+	display: block;
+	padding: 0.45rem 0.9rem 0.45rem 2.65rem;
+	font-size: 0.825rem;
+	color: var(--netora-sidebar-muted);
+	border-radius: var(--netora-radius-sm);
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li > a::before {
+	content: "";
+	position: absolute;
+	left: 1.55rem;
+	top: 50%;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background-color: #475569;
+	transform: translateY(-50%);
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li:hover > a {
+	color: #ffffff;
+	background-color: rgba(255, 255, 255, 0.06);
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a {
+	color: #ffffff;
+	background-color: var(--netora-sidebar-active);
+	font-weight: 500;
+}
+
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a::before {
+	background-color: var(--netora-accent);
+}
+
+/* Mode menu */
+.modemenu-buttons {
+	background: var(--netora-surface);
+	border-bottom: 1px solid var(--netora-border);
+	padding: 0 1.5rem;
+}
+
+#modemenu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+}
+
+#modemenu > li > a {
+	display: inline-block;
+	padding: 0.65rem 0.9rem;
+	color: var(--netora-text-muted);
+	font-weight: 500;
+	border-bottom: 2px solid transparent;
+}
+
+#modemenu > li.active > a {
+	color: var(--netora-primary);
+	border-bottom-color: var(--netora-primary);
+}
+
+/* Footer */
+footer {
+	text-align: right;
+	padding: 1rem 1.75rem;
+	color: var(--netora-text-muted);
+	font-size: 0.75rem;
+	border-top: 1px solid var(--netora-border);
+	background: var(--netora-surface);
+}
+
+footer a {
+	color: var(--netora-text-muted);
+}
+
+/* ==========================================================================
+   4. Cards, Fieldsets & Alerts
+   ========================================================================== */
+
+fieldset,
+.cbi-section {
+	margin: 0 0 1rem 0;
+	padding: 1.15rem 1.25rem;
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	background-color: var(--netora-surface);
+	box-shadow: var(--netora-shadow-sm);
+	min-width: 0;
+	max-width: 100%;
+}
+
+fieldset > fieldset,
+.cbi-section > .cbi-section {
+	margin: 0.75rem 0 0 0;
+	padding: 0.75rem 0 0 0;
+	border: 0;
+	border-top: 1px solid var(--netora-border);
+	border-radius: 0;
+	box-shadow: none;
+}
+
+fieldset > legend {
+	display: none !important;
+}
+
+.panel-title {
+	display: block;
+	width: 100%;
+	margin: 0 0 0.85rem 0;
+	padding: 0 0 0.55rem 0;
+	border-bottom: 1px solid var(--netora-border);
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--netora-heading);
+	line-height: 1.35;
+}
+
+.cbi-map-descr,
+.cbi-section-descr {
+	margin: 0 0 0.85rem 0;
+	color: var(--netora-text-muted);
+	font-size: 0.85rem;
+	line-height: 1.5;
+}
+
+.alert-message {
+	margin: 0 0 1rem 0;
+	padding: 1rem 1.15rem;
+	border-radius: var(--netora-radius-md);
+	border: 1px solid var(--netora-border);
+	background-color: var(--netora-surface);
+	box-shadow: var(--netora-shadow-sm);
+}
+
+.alert-message.warning {
+	background-color: var(--netora-warning-bg);
+	border-color: #fcd34d;
+	color: #78350f;
+}
+
+.alert-message.danger,
+.alert-message.error {
+	background-color: var(--netora-danger-bg);
+	border-color: #fca5a5;
+	color: #7f1d1d;
+}
+
+.alert-message.success {
+	background-color: var(--netora-success-bg);
+	border-color: #86efac;
+	color: #14532d;
+}
+
+.alert-message > h4 {
+	font-size: 0.95rem;
+	font-weight: 600;
+	margin: 0 0 0.35rem 0;
+	color: inherit;
+}
+
+.alert-message > p {
+	margin: 0.25rem 0 0.5rem 0;
+}
+
+.error {
+	color: var(--netora-danger-text);
+}
+
+/* ==========================================================================
+   5. Tabs (Fixes System & Backup/Flash Tab Stacking)
+   ========================================================================== */
+
+.tabs,
+.cbi-tabmenu {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0 0 1rem 0;
+	padding: 0 0.5rem;
+	background-color: var(--netora-surface);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: thin;
+}
+
+.tabs > li,
+.cbi-tabmenu > li {
+	display: inline-flex;
+	flex: 0 0 auto;
+	margin: 0;
+	padding: 0;
+	border-bottom: 2px solid transparent;
+}
+
+.tabs > li > a,
+.cbi-tabmenu > li > a {
+	display: block;
+	padding: 0.65rem 0.9rem;
+	color: var(--netora-text-muted);
+	font-weight: 500;
+	font-size: 0.85rem;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.tabs > li:hover > a,
+.cbi-tabmenu > li:hover > a {
+	color: var(--netora-heading);
+}
+
+.tabs > li.active,
+.cbi-tabmenu > li.cbi-tab {
+	border-bottom-color: var(--netora-primary);
+}
+
+.tabs > li.active > a,
+.cbi-tabmenu > li.cbi-tab > a {
+	color: var(--netora-primary);
+	font-weight: 600;
+}
+
+/* Enforce strict LuCI 25.12 tab panel visibility */
+[data-tab][data-tab-active="false"],
+.cbi-tabcontainer > [data-tab]:not([data-tab-active="true"]) {
+	display: none !important;
+}
+
+[data-tab][data-tab-active="true"] {
+	display: block;
+}
+
+.cbi-section-node-tabbed {
+	padding: 0.75rem 0 0 0;
+}
+
+.cbi-tabcontainer {
+	clear: both;
+}
+
+/* ==========================================================================
+   6. Tables & Horizontal Scroll Containers
+   ========================================================================== */
+
+.netora-table-scroll {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-sm);
+}
+
+.netora-table-scroll > table,
+.netora-table-scroll > .table {
+	border: 0;
+	margin: 0;
+	min-width: 36rem;
+}
+
+table,
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	border-spacing: 0;
+	border: 1px solid var(--netora-border);
+	background-color: var(--netora-surface);
+	font-variant-numeric: tabular-nums;
+}
+
+.table {
+	display: table;
+	position: relative;
+}
+
+.tr { display: table-row; }
+.thead { display: table-header-group; }
+.tbody { display: table-row-group; }
+.tfoot { display: table-footer-group; }
+
+.td,
+.th,
+table > thead > tr > th,
+table > tbody > tr > td,
+table > tbody > tr > th,
+table > tfoot > tr > td {
+	padding: 0.55rem 0.75rem;
+	font-size: 0.825rem;
+	line-height: 1.45;
+	color: var(--netora-text);
+	border-top: 1px solid var(--netora-border);
+	vertical-align: middle;
+	text-align: left;
+}
+
+.td,
+.th {
+	display: table-cell;
+}
+
+.th,
+table > thead > tr > th {
+	font-weight: 600;
+	color: var(--netora-heading);
+	background-color: var(--netora-surface-alt);
+	border-top: 0;
+	white-space: nowrap;
+}
+
+fieldset > table > tbody > tr:nth-of-type(odd),
+fieldset > .table > .tbody > .tr:nth-of-type(odd) {
+	background-color: var(--netora-surface-alt);
+}
+
+.tr.placeholder {
+	height: 3.25rem;
+	background-color: var(--netora-surface-alt);
+}
+
+.tr.placeholder > .td {
+	text-align: center !important;
+	color: var(--netora-text-muted);
+}
+
+.cbi-section-table-cell,
+.cbi-section-table-row {
+	text-align: center;
+}
+
+/* Allow long hostnames and paths to wrap cleanly without breaking tables */
+body[data-page="admin-status-overview"] .table .tr .td:nth-child(2),
+body[data-page="admin-status-processes"] .table .tr .td:nth-child(3) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+table table,
+.table .table,
+.cbi-value-field table,
+.cbi-value-field .table,
+td > table > tbody > tr > td,
+.td > .table > .tbody > .tr > .td {
+	border: none;
+}
+
+/* ==========================================================================
+   7. Progress Bars (Uniform 16px Height for Memory & Storage)
+   ========================================================================== */
+
+.cbi-progressbar {
+	box-sizing: border-box;
+	position: relative;
+	min-width: 160px;
+	width: 100%;
+	max-width: 28rem;
+	height: 16px;
+	margin: 0.25rem 0;
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface-alt);
+	overflow: hidden;
+	font-variant-numeric: tabular-nums;
+}
+
+.cbi-progressbar > div {
+	height: 100%;
+	border-radius: 2px;
+	background-color: #38bdf8;
+	transition: width 0.25s ease-in-out;
+}
+
+.cbi-progressbar::before {
+	content: attr(title);
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.72rem;
+	font-weight: 600;
+	line-height: 16px;
+	color: #0f172a;
+	text-shadow: 0 0 2px rgba(255, 255, 255, 0.85);
+	white-space: nowrap;
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* ==========================================================================
+   8. Physical Ports & Network Interface Cards
+   ========================================================================== */
+
+.netora-port-grid {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.75rem), 1fr)) !important;
+	gap: 0.65rem !important;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	margin-bottom: 1rem;
+	align-items: stretch;
+}
+
+.netora-port-grid > .ifacebox {
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+}
+
+.ifacebox {
+	display: inline-flex;
+	flex-direction: column;
+	min-width: 110px;
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	background-color: var(--netora-surface-alt);
+	overflow: hidden;
+	line-height: 1.35;
+}
+
+.ifacebox-head {
+	padding: 0.45rem 0.65rem;
+	background-color: #e2e8f0;
+	color: var(--netora-heading);
+	font-weight: 600;
+	font-size: 0.82rem;
+	text-align: center;
+}
+
+.ifacebox-head.active {
+	background-color: #bfdbfe;
+	color: #1e3a8a;
+}
+
+.ifacebox-body {
+	padding: 0.6rem 0.7rem;
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+.netora-port-card,
+.netora-iface-card {
+	cursor: pointer;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.netora-port-card:hover,
+.netora-iface-card:hover {
+	border-color: var(--netora-primary);
+	box-shadow: var(--netora-shadow-sm);
+}
+
+.netora-port-card:focus-visible,
+.netora-iface-card:focus-visible {
+	outline: 2px solid var(--netora-primary);
+	outline-offset: 2px;
+}
+
+.network-status-table {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.network-status-table .ifacebox {
+	flex: 1 1 260px;
+	margin: 0;
+}
+
+.network-status-table .ifacebox-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	height: 100%;
+}
+
+.network-status-table .ifacebox-body > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.ifacebadge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface);
+	font-size: 0.8rem;
+}
+
+.network-status-table .ifacebox-body .ifacebadge {
+	flex: 1 1 200px;
+	min-width: 0;
+	padding: 0.45rem 0.6rem;
+}
+
+/* ==========================================================================
+   9. Forms, Controls, Dropdowns & Buttons
+   ========================================================================== */
+
+.btn,
+button,
+select,
+input,
+.cbi-dropdown {
+	font-family: var(--netora-font-sans);
+	font-size: 0.85rem;
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface);
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+select,
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+.cbi-dropdown {
+	height: 34px;
+	padding: 0.3rem 0.65rem;
+}
+
+select[multiple="multiple"] {
+	height: auto;
+}
+
+select:focus,
+input:not(.cbi-button):focus,
+.cbi-dropdown:focus,
+.cbi-input-textarea:focus {
+	outline: none;
+	border-color: var(--netora-primary);
+	box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+
+.cbi-input-textarea {
+	width: 100%;
+	padding: 0.55rem 0.75rem;
+	font-family: var(--netora-font-mono);
+	font-size: 0.825rem;
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	background-color: var(--netora-surface);
+}
+
+.cbi-button,
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	height: 34px;
+	padding: 0 0.9rem;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--netora-heading);
+	background-color: var(--netora-surface);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	cursor: pointer;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.cbi-button:hover,
+.btn:hover {
+	background-color: var(--netora-surface-alt);
+	border-color: #94a3b8;
+	text-decoration: none;
+}
+
+.cbi-button:disabled,
+.btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.btn + .btn,
+.cbi-button + .cbi-button {
+	margin-left: 0.5rem;
+}
+
+.cbi-button-save,
+.cbi-input-save,
+.cbi-button-apply,
+.cbi-input-apply,
+.cbi-button-add,
+.cbi-button-link,
+.cbi-button-find,
+.cbi-input-find,
+.cbi-button-reload,
+.cbi-input-reload {
+	color: #ffffff !important;
+	background-color: var(--netora-primary) !important;
+	border-color: var(--netora-primary) !important;
+}
+
+.cbi-button-save:hover,
+.cbi-input-save:hover,
+.cbi-button-apply:hover,
+.cbi-input-apply:hover,
+.cbi-button-add:hover,
+.cbi-button-link:hover,
+.cbi-button-find:hover,
+.cbi-input-find:hover,
+.cbi-button-reload:hover,
+.cbi-input-reload:hover {
+	background-color: var(--netora-primary-hover) !important;
+	border-color: var(--netora-primary-hover) !important;
+}
+
+.cbi-button-edit {
+	color: #ffffff !important;
+	background-color: var(--netora-info) !important;
+	border-color: var(--netora-info) !important;
+}
+
+.cbi-button-remove,
+.cbi-input-remove,
+.cbi-button-reset,
+.cbi-input-reset,
+.cbi-section-remove > .cbi-button {
+	color: #ffffff !important;
+	background-color: var(--netora-danger) !important;
+	border-color: var(--netora-danger) !important;
+}
+
+.cbi-value {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0.5rem 1.25rem;
+	width: 100%;
+	padding: 0.65rem 0.25rem;
+	border-top: 1px dashed var(--netora-border);
+}
+
+.cbi-value:first-child {
+	border-top: 0;
+}
+
+.cbi-value-title {
+	flex: 0 0 15rem;
+	text-align: right;
+	padding-top: 0.4rem;
+	font-weight: 500;
+	color: var(--netora-heading);
+}
+
+.cbi-value-field {
+	flex: 1 1 18rem;
+	min-width: 0;
+}
+
+.cbi-value-description {
+	margin-top: 0.35rem;
+	font-size: 0.8rem;
+	color: var(--netora-text-muted);
+}
+
+.cbi-value input[type="password"],
+.cbi-value input[type="text"],
+.cbi-value-field .cbi-input-select,
+.cbi-value-field .cbi-dropdown {
+	min-width: 15rem;
+	max-width: 100%;
+}
+
+.cbi-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 1rem;
+}
+
+/* Help icon via Netora SVG mask */
+.cbi-value-helpicon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	margin-left: 0.35rem;
+	vertical-align: middle;
+}
+
+.cbi-value-helpicon > img {
+	display: none;
+}
+
+.cbi-value-helpicon::before {
+	content: "";
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	background-color: var(--netora-text-muted);
+	-webkit-mask-image: url("icons/help.svg");
+	mask-image: url("icons/help.svg");
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+.cbi-button-up,
+.cbi-button-down {
+	padding: 0 0.5rem;
+	min-width: 32px;
+}
+
+/* Tooltips constrained within viewport */
+.cbi-tooltip {
+	max-width: min(24rem, calc(100vw - 2rem));
+	overflow-wrap: anywhere;
+	z-index: 1050;
+}
+
+/* CBI Dropdown */
+.cbi-dropdown {
+	display: inline-flex;
+	position: relative;
+	padding: 0;
+	height: auto;
+	cursor: pointer;
+}
+
+.cbi-dropdown > ul {
+	margin: 0 !important;
+	padding: 0;
+	list-style: none;
+	overflow-x: hidden;
+	overflow-y: auto;
+	display: flex;
+	width: 100%;
+}
+
+.cbi-dropdown > ul.preview { display: none; }
+
+.cbi-dropdown > .open,
+.cbi-dropdown > .more {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 0.45rem;
+	background: var(--netora-surface-alt);
+	border-left: 1px solid var(--netora-border);
+}
+
+.cbi-dropdown > .more,
+.cbi-dropdown > ul > li[placeholder] {
+	color: var(--netora-text-muted);
+	display: none;
+}
+
+.cbi-dropdown > ul > li {
+	display: none;
+	padding: 0.35rem 0.55rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	flex: 1 1 auto;
+	align-items: center;
+	min-height: 32px;
+}
+
+.cbi-dropdown > ul > li .hide-open { display: initial; }
+.cbi-dropdown > ul > li .hide-close { display: none; }
+
+.cbi-dropdown[open] > ul.dropdown {
+	display: block;
+	position: absolute;
+	z-index: 1000;
+	min-width: 100%;
+	width: auto;
+	max-height: 18rem;
+	background: var(--netora-surface);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-sm);
+	box-shadow: var(--netora-shadow-md);
+}
+
+.cbi-dropdown > ul > li[display],
+.cbi-dropdown[open] > ul.preview,
+.cbi-dropdown[open] > ul.dropdown > li,
+.cbi-dropdown[multiple] > ul > li > label,
+.cbi-dropdown[multiple][open] > ul.dropdown > li,
+.cbi-dropdown[multiple][more] > .more,
+.cbi-dropdown[multiple][empty] > .more {
+	display: flex;
+	align-items: center;
+	flex-grow: 1;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li {
+	border-bottom: 1px solid var(--netora-border);
+}
+
+.cbi-dropdown[open] > ul.dropdown > li:last-child {
+	border-bottom: 0;
+}
+
+.cbi-dropdown[open] > ul.dropdown > li[selected] {
+	background-color: var(--netora-info-bg);
+	color: var(--netora-heading);
+}
+
+.cbi-dropdown[open] > ul.dropdown > li.focus {
+	background-color: #dbeafe;
+}
+
+/* ==========================================================================
+   10. Login Page & Modals
+   ========================================================================== */
+
+.node-main-login > .main > .main-left {
+	display: none !important;
+}
+
+.node-main-login > .main > .main-right {
+	margin-left: 0;
+	width: 100%;
+}
+
+.node-main-login .showSide {
+	display: none !important;
+}
+
+.node-main-login > .main #maincontent {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2rem 1rem;
+}
+
+.node-main-login > .main #maincontent > .container {
+	width: 100%;
+	max-width: 28rem;
+	margin: 0 auto;
+	padding: 1.75rem;
+	background: var(--netora-surface);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+	box-shadow: var(--netora-shadow-md);
+}
+
+.node-main-login > .main fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	box-shadow: none;
+}
+
+.node-main-login > .main .cbi-value-title {
+	flex: 0 0 100%;
+	text-align: left;
+	padding-top: 0;
+}
+
+.node-main-login > .main .cbi-value-field {
+	flex: 1 1 100%;
+}
+
+.node-main-login > .main .cbi-input-user,
+.node-main-login > .main .cbi-input-password {
+	width: 100%;
+	min-width: 0;
+}
+
+#syslog {
+	width: 100%;
+	min-height: 15rem;
+	padding: 1rem;
+	font-family: var(--netora-font-mono);
+	font-size: 0.8rem;
+	color: var(--netora-text);
+	background: var(--netora-surface);
+	border: 1px solid var(--netora-border);
+	border-radius: var(--netora-radius-md);
+}
+
+[id^="cbi-apply-"] {
+	position: fixed;
+	z-index: 1200;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: min(22rem, calc(100vw - 2rem));
+	padding: 1.25rem;
+	text-align: center;
+	background: var(--netora-surface);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-md);
+	box-shadow: var(--netora-shadow-md);
+}
+
+/* ==========================================================================
+   11. Responsive Breakpoints (Tablet & Mobile)
+   ========================================================================== */
+
+@media screen and (min-width: 993px) {
+	.darkMask {
+		display: none !important;
+	}
+}
+
+@media screen and (max-width: 992px) {
+	:root {
+		--netora-header-height: 56px;
+	}
+
+	.showSide {
+		display: inline-flex;
+	}
+
+	header > .fill > .container > .brand {
+		width: auto;
+		background: transparent;
+		padding: 0 0.5rem;
+	}
+
+	.main-left {
+		width: 0;
+		visibility: hidden;
+		z-index: 100;
+	}
+
+	.main-right {
+		margin-left: 0;
+		width: 100%;
+	}
+
+	#maincontent > .container {
+		margin: 1rem;
+		max-width: calc(100% - 2rem);
+	}
+
+	.cbi-value-title {
+		flex: 0 0 100%;
+		text-align: left;
+		padding-top: 0;
+	}
+
+	.cbi-value-field {
+		flex: 1 1 100%;
+	}
+
+	.cbi-value input[type="password"],
+	.cbi-value input[type="text"],
+	.cbi-value-field .cbi-input-select,
+	.cbi-value-field .cbi-dropdown {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+@media screen and (max-width: 480px) {
+	.mobile-hide {
+		display: none !important;
+	}
+
+	#maincontent > .container {
+		margin: 0.75rem;
+		max-width: calc(100% - 1.5rem);
+	}
+
+	fieldset,
+	.cbi-section {
+		padding: 0.85rem 0.9rem;
+	}
+
+	.network-status-table .ifacebox {
+		flex: 1 1 100%;
+	}
+
+	.network-status-table .ifacebox-body .ifacebadge {
+		flex: 1 1 100%;
+	}
+
+	.cbi-page-actions {
+		justify-content: stretch;
+	}
+
+	.cbi-page-actions .cbi-button {
+		flex: 1 1 auto;
+	}
+}

@@ -1,0 +1,23 @@
+#!/bin/sh
+
+if [ "$PKG_UPGRADE" != 1 ]; then
+	uci set luci.themes.Netora='/luci-static/netora'
+
+	current_theme="$(uci -q get luci.main.mediaurlbase)"
+	case "$current_theme" in
+		""|"/luci-static/bootstrap"|"/luci-static/netora")
+			uci set luci.main.mediaurlbase='/luci-static/netora'
+			;;
+		"/luci-static/opentomato")
+			if [ ! -d /www/luci-static/opentomato ] || \
+				[ ! -f /usr/share/ucode/luci/template/themes/opentomato/header.ut ]; then
+				uci -q delete luci.themes.OpenTomato
+				uci set luci.main.mediaurlbase='/luci-static/netora'
+			fi
+			;;
+	esac
+
+	uci commit luci
+fi
+
+exit 0

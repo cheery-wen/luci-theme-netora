@@ -1,0 +1,167 @@
+{#
+	Netora LuCI Theme
+	Header template for official OpenWrt 25.12 Ucode template architecture.
+
+	Copyright (C) 2026 Netora Theme Contributors
+	Licensed under the Apache License, Version 2.0
+#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="theme-color" content="#1e40af">
+	<meta name="msapplication-tap-highlight" content="no">
+	<meta name="msapplication-TileColor" content="#1e40af">
+
+	<meta name="application-name"
+		content="{{ striptags(boardinfo.hostname ?? '?') }} - Netora">
+
+	<meta name="apple-mobile-web-app-title"
+		content="{{ striptags(boardinfo.hostname ?? '?') }} - Netora">
+
+	<link rel="stylesheet" href="{{ media }}/cascade.css">
+	<link rel="shortcut icon" href="{{ media }}/favicon.ico">
+	<link rel="icon" href="{{ media }}/icons/logo-mark.svg" type="image/svg+xml">
+
+	{% if (node?.css): %}
+	<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+	{% endif %}
+
+	<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+	<script src="{{ resource }}/cbi.js"></script>
+
+	<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` - ${_(dispatched.title)}` : ''}`) }} - Netora</title>
+
+	{% if (css): %}
+	<style title="text/css">{{ css }}</style>
+	{% endif %}
+</head>
+
+<body class="lang_{{ dispatcher.lang }} {{ ctx.authsession ? 'logged-in' : '' }} {{ length(ctx.path) ? `node-${join('-', ctx.path)}` : 'node-main-login' }}"
+	data-page="{{ entityencode(join('-', length(ctx.request_path) ? ctx.request_path : ctx.path), true) }}">
+
+{% if (!blank_page): %}
+
+<header>
+	<div class="fill">
+		<div class="container">
+
+			<button type="button" class="showSide"
+				aria-label="{{ _('Toggle navigation') }}"
+				aria-expanded="false">
+				<img src="{{ media }}/icons/menu.svg" alt="" width="20" height="20">
+			</button>
+
+			<a class="brand"
+				href="{{ ctx.authsession ? dispatcher.build_url('admin/status/overview') : '#' }}"
+				aria-label="Netora">
+				<img width="142" height="32"
+					alt="Netora"
+					src="{{ media }}/icons/logo.svg">
+			</a>
+
+			<div class="pull-right">
+				<span id="xhr_poll_status" style="display:none"
+					onclick="XHR.running() ? XHR.halt() : XHR.run()"
+					role="button" tabindex="0">
+
+					<span class="label success" id="xhr_poll_status_on">
+						<span class="mobile-hide">{{ _('Auto Refresh') }}</span>
+						{{ _('on') }}
+					</span>
+
+					<span class="label" id="xhr_poll_status_off" style="display:none">
+						<span class="mobile-hide">{{ _('Auto Refresh') }}</span>
+						{{ _('off') }}
+					</span>
+
+				</span>
+			</div>
+
+		</div>
+	</div>
+</header>
+
+<div class="main">
+
+	<div class="loading">
+		<span>
+			<img class="loading-img" src="{{ media }}/icons/spinner.svg" alt="" width="20" height="20">
+			{{ _('Loading...') }}
+		</span>
+	</div>
+
+	<div class="main-left" id="mainmenu" style="display:none"></div>
+
+	<div class="main-right">
+
+		<div class="modemenu-buttons" style="display:none">
+			<ul id="modemenu"></ul>
+		</div>
+
+		<div class="darkMask"></div>
+
+		<div id="maincontent">
+			<div class="container">
+
+				{% if (getuid() == 0 && getspnam('root')?.pwdp === '' && ctx.authsession): %}
+					<div class="alert-message warning">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>
+							{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}
+						</p>
+
+						{% if (dispatcher.lookup('admin/system/admin')): %}
+							<div class="right">
+								<a class="btn"
+									href="{{ dispatcher.build_url('admin/system/admin') }}">
+									{{ _('Go to password configuration...') }}
+								</a>
+							</div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				{% if (boardinfo?.rootfs_type == 'initramfs'): %}
+					<div class="alert-message warning">
+						<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+						<p>
+							{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}
+						</p>
+
+						{% if (dispatcher.lookup('admin/system/flash')): %}
+							<div class="right">
+								<a class="btn"
+									href="{{ dispatcher.build_url('admin/system/flash') }}">
+									{{ _('Go to firmware upgrade...') }}
+								</a>
+							</div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				<noscript>
+					<div class="alert-message warning">
+						<h4>{{ _('JavaScript required!') }}</h4>
+						<p>
+							{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}
+						</p>
+					</div>
+				</noscript>
+
+				<div id="tabmenu" style="display:none"></div>
+
+{% endif %}
