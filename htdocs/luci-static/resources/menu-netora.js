@@ -347,6 +347,44 @@ return baseclass.extend({
 			return false;
 		};
 
+		const mobileCardSelector = [
+			'#status_leases',
+			'#status_leases4',
+			'#status_leases6',
+			'#status_self_generated',
+			'#lease_status_table',
+			'#lease4_status_table',
+			'#lease6_status_table',
+			'#self_generated_status_table',
+			'#wifi_assoclist_table',
+			'.cbi-section-table'
+		].join(', ');
+
+		const applyTableLabels = (table) => {
+			const headerRow = table.querySelector(':scope > .thead > .tr, :scope > thead > tr, :scope > .tr.cbi-section-table-titles, :scope > .tbody > .tr.cbi-section-table-titles');
+			if (!headerRow)
+				return;
+
+			const headers = Array.from(headerRow.children).map((cell) =>
+				(cell.textContent || '').trim()
+			);
+
+			if (headers.every((h) => !h))
+				return;
+
+			const rows = table.querySelectorAll(':scope > .tbody > .tr, :scope > tbody > tr, :scope > .tr');
+			rows.forEach((row) => {
+				if (row === headerRow || row.classList.contains('cbi-section-table-titles') || row.classList.contains('placeholder'))
+					return;
+
+				Array.from(row.children).forEach((cell, idx) => {
+					const label = headers[idx] || '';
+					if (label && !cell.classList.contains('cbi-section-actions'))
+						cell.setAttribute('data-label', label);
+				});
+			});
+		};
+
 		const wrapTable = (table) => {
 			if (!table || !table.parentElement)
 				return;
@@ -357,20 +395,31 @@ return baseclass.extend({
 			if (isNestedTable(table))
 				return;
 
-			if (table.classList.contains('cbi-section-table') && table.querySelector('.ifacebox'))
+			const isIfaceTable = table.classList.contains('cbi-section-table') && Boolean(table.querySelector('.ifacebox'));
+			const isMobileCardTable = !isIfaceTable && table.matches(mobileCardSelector);
+
+			if (isIfaceTable)
 				table.classList.add('netora-iface-table');
+			else if (isMobileCardTable) {
+				table.classList.add('netora-mobile-cards');
+				applyTableLabels(table);
+			}
 
 			if (table.parentElement.classList.contains('netora-table-scroll')) {
-				if (table.classList.contains('netora-iface-table'))
+				if (isIfaceTable)
 					table.parentElement.classList.add('netora-iface-table-scroll');
+				if (isMobileCardTable)
+					table.parentElement.classList.add('netora-mobile-cards-scroll');
 				return;
 			}
 
 			const wrapper = document.createElement('div');
 			wrapper.className = 'netora-table-scroll';
 
-			if (table.classList.contains('netora-iface-table'))
+			if (isIfaceTable)
 				wrapper.classList.add('netora-iface-table-scroll');
+			if (isMobileCardTable)
+				wrapper.classList.add('netora-mobile-cards-scroll');
 
 			table.before(wrapper);
 			wrapper.appendChild(table);
@@ -486,6 +535,10 @@ return baseclass.extend({
 				? [ node ]
 				: Array.from(node.querySelectorAll('table, .table'));
 			allTables.forEach(wrapTable);
+
+			const parentCardTable = node.closest?.('.netora-mobile-cards');
+			if (parentCardTable)
+				applyTableLabels(parentCardTable);
 
 			const portCards = Array.from(node.querySelectorAll('.ifacebox')).filter((box) =>
 				box.querySelector('.ifacebox-body img[src*="/icons/port_"]')
