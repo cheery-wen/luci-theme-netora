@@ -32,10 +32,10 @@ opkg install luci-theme-netora*.ipk
 
 许可证
 
-本项目采用 Apache-2.0 许可证，详细信息请参阅 "LICENSE" 和 "NOTICE"。
+本项目采用 Apache-2.0 许可证，详细信息请参阅 "LICENSE" (LICENSE) 和 "NOTICE" (NOTICE)。
 
 项目地址
 
-https://github.com/cheery-wen/luci-theme-netora
+"Netora GitHub" (https://github.com/cheery-wen/luci-theme-netora)
 
 Netora — A clearer view of your network.
