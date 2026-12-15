@@ -2587,6 +2587,21 @@ html[data-theme="dark"] .netora-port-card .cbi-tooltip {
 	border-color: #334155;
 }
 
+
+html[data-theme="dark"] body[data-page*="realtime"] svg {
+	background-color: #0f172a !important;
+	border-color: var(--netora-border-strong) !important;
+	border-radius: var(--netora-radius-sm);
+}
+
+html[data-theme="dark"] body[data-page*="realtime"] svg line {
+	stroke: rgba(148, 163, 184, 0.25) !important;
+}
+
+html[data-theme="dark"] body[data-page*="realtime"] svg text {
+	fill: #cbd5e1 !important;
+}
+
 html[data-theme="dark"] footer {
 	background-color: var(--netora-surface);
 	border-top-color: var(--netora-border);
