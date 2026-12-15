@@ -232,15 +232,39 @@ jobs:
           grep -qF "logo.svg?v=${PKG_VERSION}-${PKG_RELEASE}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
           grep -qF "Netora v${PKG_VERSION}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
-          # Mandatory Ucode template compilation check (never skip silently)
-          UCODE_BIN="$(command -v ucode || find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name ucode -executable 2>/dev/null | head -n1)"
+          # Mandatory host Ucode template compilation check (host binaries only, never skip or mask errors)
+          find_host_ucode() {
+            local candidate
+            for candidate in \
+              "$(command -v ucode 2>/dev/null || true)" \
+              $(find "$RUNNER_TEMP/openwrt-sdk/staging_dir/host" "$RUNNER_TEMP/openwrt-sdk/staging_dir/hostpkg" -type f -name ucode -executable 2>/dev/null || true); do
+              if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -e 'exit(0)' >/dev/null 2>&1; then
+                echo "$candidate"
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          UCODE_BIN="$(find_host_ucode || true)"
           if [ -z "$UCODE_BIN" ]; then
-            make -C "$RUNNER_TEMP/openwrt-sdk" package/ucode/host/compile V=s -j"$(nproc)" || true
-            UCODE_BIN="$(find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name ucode -executable 2>/dev/null | head -n1)"
+            if [ -f "$RUNNER_TEMP/openwrt-sdk/package/feeds/base/ucode/Makefile" ]; then
+              UCODE_PKG_TARGET="package/feeds/base/ucode/host/compile"
+            else
+              UCODE_PKG_TARGET="package/ucode/host/compile"
+            fi
+            make -C "$RUNNER_TEMP/openwrt-sdk" "$UCODE_PKG_TARGET" V=s -j"$(nproc)"
+            UCODE_BIN="$(find_host_ucode)"
           fi
-          test -n "$UCODE_BIN" || { echo "Error: ucode compiler not found; cannot skip template compilation check" >&2; exit 1; }
-          "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-          "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+
+          test -n "$UCODE_BIN" && test -x "$UCODE_BIN" || {
+            echo "Error: runnable host ucode compiler not found" >&2
+            exit 1
+          }
+
+          LUCI_UT_CFLAGS="no-interp,dynlink=luci.core,dynlink=digest,dynlink=log,dynlink=nl80211,dynlink=resolv,dynlink=rtnl,dynlink=ubus,dynlink=uci,dynlink=uloop"
+          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
           # Verify modern CSS & compiled JS syntax
           grep -qF 'selector(:has(*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
