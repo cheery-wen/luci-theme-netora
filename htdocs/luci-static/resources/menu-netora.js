@@ -535,9 +535,16 @@ return baseclass.extend({
 			wrapper.appendChild(table);
 		};
 
+		const getPortKey = (card) => {
+			const head = card.querySelector('.ifacebox-head');
+			const label = head ? head.textContent.trim() : '';
+			return label || card.getAttribute('data-port') || '';
+		};
+
 		/*
 		 * Bootstrap-style compact port card:
-		 * Keep TX/RX summary visible inside the card without popup tooltip panels.
+		 * Keep TX/RX packet/byte stats tooltip on tap/hover while suppressing
+		 * the "Part of network" tooltip attached to the port icon.
 		 */
 		const enhancePortCard = (card) => {
 			if (card.dataset.netoraPortReady === 'true')
@@ -547,8 +554,59 @@ return baseclass.extend({
 			if (!icon)
 				return;
 
+			const tooltipBoxes = Array.from(card.querySelectorAll('.cbi-tooltip-container'));
+			let statsTooltipBox = null;
+
+			tooltipBoxes.forEach((box) => {
+				if (box.querySelector('img[src*="/icons/port_"]') || box.querySelector('.cbi-tooltip .ifacebadge')) {
+					box.classList.add('netora-hide-tooltip');
+					box.classList.remove('netora-tooltip-open');
+				}
+				else if (!statsTooltipBox && box.querySelector('.cbi-tooltip')) {
+					statsTooltipBox = box;
+				}
+			});
+
 			card.classList.add('netora-port-card');
 			card.dataset.netoraPortReady = 'true';
+
+			if (!statsTooltipBox)
+				return;
+
+			const portKey = getPortKey(card);
+			const isOpen = Boolean(portKey && this._openTooltipKey === portKey);
+
+			card.setAttribute('tabindex', '0');
+			card.setAttribute('role', 'button');
+			card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+			statsTooltipBox.classList.toggle('netora-tooltip-open', isOpen);
+
+			const toggleDetails = () => {
+				const willOpen = !statsTooltipBox.classList.contains('netora-tooltip-open');
+				closeAllTooltips(willOpen ? statsTooltipBox : null);
+				statsTooltipBox.classList.toggle('netora-tooltip-open', willOpen);
+				card.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+				this._openTooltipKey = willOpen ? portKey : null;
+			};
+
+			card.addEventListener('click', (ev) => {
+				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
+					return;
+
+				ev.stopPropagation();
+				toggleDetails();
+			});
+
+			card.addEventListener('keydown', (ev) => {
+				if (ev.key !== 'Enter' && ev.key !== ' ')
+					return;
+
+				if (ev.target.closest('a, button, input, select, textarea, .cbi-tooltip'))
+					return;
+
+				ev.preventDefault();
+				toggleDetails();
+			});
 		};
 
 		const enhanceTooltipContainer = (box) => {
