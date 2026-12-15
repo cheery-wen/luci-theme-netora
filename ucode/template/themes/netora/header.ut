@@ -68,10 +68,10 @@
 
 			<a class="brand"
 				href="{{ ctx.authsession ? dispatcher.build_url('admin/status/overview') : '#' }}"
-				aria-label="Netora">
+				aria-label="OpenWrt">
 				<img width="142" height="32"
-					alt="Netora"
-					src="{{ media }}/icons/logo.svg">
+					alt="OpenWrt"
+					src="{{ media }}/icons/logo.svg?v=@PKG_VERSION@-@PKG_RELEASE@">
 			</a>
 
 			<div class="pull-right">
