@@ -164,7 +164,19 @@ jobs:
 
           case "$PKG_FILE" in
             *.apk)
-              APK_BIN="$(command -v apk || find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name apk -executable 2>/dev/null | head -n1)"
+              find_host_apk() {
+                local candidate
+                for candidate in \
+                  "$(command -v apk 2>/dev/null || true)" \
+                  $(find "$RUNNER_TEMP/openwrt-sdk/staging_dir/host" "$RUNNER_TEMP/openwrt-sdk/staging_dir/hostpkg" -type f -name apk -executable 2>/dev/null || true); do
+                  if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" --version >/dev/null 2>&1; then
+                    echo "$candidate"
+                    return 0
+                  fi
+                done
+                return 1
+              }
+              APK_BIN="$(find_host_apk || true)"
               if [ -n "$APK_BIN" ]; then
                 "$APK_BIN" extract --allow-untrusted --destination "$EXTRACT_DIR" "$PKG_FILE"
               else
