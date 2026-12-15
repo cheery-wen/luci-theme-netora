@@ -215,7 +215,11 @@ jobs:
             test -f "$EXTRACT_DIR/$rel" || { echo "Missing in package: $rel" >&2; exit 1; }
           done
 
-          # Verify @PKG_VERSION@ and @PKG_RELEASE@ placeholders were substituted
+          # Verify Makefile Build/Prepare version substitution hook executed with exact values
+          PKG_VERSION="$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)"
+          PKG_RELEASE="$(sed -n 's/^PKG_RELEASE:=//p' Makefile | head -n1)"
+          test -n "$PKG_VERSION" && test -n "$PKG_RELEASE"
+
           for ut in \
             "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut" \
             "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"; do
@@ -224,15 +228,19 @@ jobs:
               exit 1
             fi
           done
-          grep -qE 'cascade\.css\?v=[0-9]+\.[0-9]+\.[0-9]+-[0-9]+' "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-          grep -qE 'Netora v[0-9]+\.[0-9]+\.[0-9]+' "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+          grep -qF "cascade.css?v=${PKG_VERSION}-${PKG_RELEASE}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+          grep -qF "logo.svg?v=${PKG_VERSION}-${PKG_RELEASE}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+          grep -qF "Netora v${PKG_VERSION}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
-          # Verify Ucode template compilation if SDK host ucode is available
+          # Mandatory Ucode template compilation check (never skip silently)
           UCODE_BIN="$(command -v ucode || find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name ucode -executable 2>/dev/null | head -n1)"
-          if [ -n "$UCODE_BIN" ]; then
-            "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-            "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+          if [ -z "$UCODE_BIN" ]; then
+            make -C "$RUNNER_TEMP/openwrt-sdk" package/ucode/host/compile V=s -j"$(nproc)" || true
+            UCODE_BIN="$(find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name ucode -executable 2>/dev/null | head -n1)"
           fi
+          test -n "$UCODE_BIN" || { echo "Error: ucode compiler not found; cannot skip template compilation check" >&2; exit 1; }
+          "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+          "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
           # Verify modern CSS & compiled JS syntax
           grep -qF 'selector(:has(*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
