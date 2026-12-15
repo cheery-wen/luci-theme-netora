@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -295,3 +295,21 @@ jobs:
           path: output/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PKG_VERSION="$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)"
+          PKG_RELEASE="$(sed -n 's/^PKG_RELEASE:=//p' Makefile | head -n1)"
+          test -n "$PKG_VERSION" && test -n "$PKG_RELEASE"
+          TAG_NAME="v${PKG_VERSION}-${PKG_RELEASE}"
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" output/* --clobber
+          else
+            gh release create "$TAG_NAME" output/* \
+              --target "${{ github.sha }}" \
+              --title "Netora ${TAG_NAME}" \
+              --generate-notes
+          fi
