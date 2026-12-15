@@ -1208,8 +1208,35 @@ body[data-page="admin-system-opkg"] .cbi-progressbar::after,
 	color: var(--netora-text-muted);
 }
 
-.netora-port-card .cbi-tooltip {
+.netora-port-card {
+	overflow: visible !important;
+	cursor: pointer;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.netora-port-card:hover {
+	border-color: var(--netora-primary);
+	box-shadow: var(--netora-shadow-md);
+}
+
+.netora-port-card:focus-visible {
+	outline: 2px solid var(--netora-primary);
+	outline-offset: 2px;
+}
+
+.netora-port-card > .ifacebox-head {
+	border-radius: calc(var(--netora-radius-md) - 1px) calc(var(--netora-radius-md) - 1px) 0 0;
+}
+
+.netora-port-card .cbi-tooltip-container.netora-hide-tooltip > .cbi-tooltip {
 	display: none !important;
+}
+
+.netora-port-card .cbi-tooltip {
+	background: var(--netora-surface);
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border);
+	box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
 }
 
 .netora-iface-card {
@@ -2309,6 +2336,10 @@ body.modal-overlay-active #modal_overlay {
 }
 
 @supports selector(:has(*)) {
+	.netora-port-card .cbi-tooltip-container:has(img[src*="/icons/port_"]) > .cbi-tooltip,
+	.netora-port-card .cbi-tooltip-container:has(.ifacebadge) > .cbi-tooltip {
+		display: none !important;
+	}
 	@media screen and (max-width: 640px) {
 		.netora-mobile-cards .td:last-child:has(.cbi-button, .btn),
 		.netora-mobile-cards td:last-child:has(.cbi-button, .btn) {
