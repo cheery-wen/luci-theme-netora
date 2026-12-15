@@ -2350,3 +2350,244 @@ body.modal-overlay-active #modal_overlay {
 		}
 	}
 }
+
+/* ==========================================================================
+   13. Theme Mode Switcher & Dark Mode Palette
+   ========================================================================== */
+
+.netora-theme-switcher {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.netora-theme-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+	color: #ffffff;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.netora-theme-btn:hover,
+.netora-theme-switcher.open .netora-theme-btn {
+	background: rgba(255, 255, 255, 0.26);
+	border-color: rgba(255, 255, 255, 0.4);
+}
+
+.netora-theme-btn:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: 2px;
+}
+
+.netora-theme-icon {
+	display: none;
+}
+
+html[data-theme-mode="light"] .netora-theme-btn .icon-light,
+html:not([data-theme-mode]) .netora-theme-btn .icon-auto,
+html[data-theme-mode="dark"] .netora-theme-btn .icon-dark,
+html[data-theme-mode="auto"] .netora-theme-btn .icon-auto {
+	display: block;
+}
+
+.netora-theme-menu {
+	display: none;
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	right: 0;
+	min-width: 10.5rem;
+	padding: 0.35rem;
+	background-color: var(--netora-surface);
+	color: var(--netora-text);
+	border: 1px solid var(--netora-border-strong);
+	border-radius: var(--netora-radius-md);
+	box-shadow: var(--netora-shadow-md);
+	z-index: 1200;
+}
+
+.netora-theme-switcher.open .netora-theme-menu {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.netora-theme-option {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	width: 100%;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--netora-text);
+	font-family: var(--netora-font-sans);
+	font-size: 0.84rem;
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.netora-theme-option:hover {
+	background-color: var(--netora-surface-alt);
+}
+
+.netora-theme-option.active {
+	background-color: var(--netora-info-bg);
+	border-color: var(--netora-primary);
+	color: var(--netora-heading);
+	font-weight: 600;
+}
+
+.netora-theme-check {
+	margin-left: auto;
+	opacity: 0;
+	font-size: 0.85rem;
+	color: var(--netora-primary);
+}
+
+.netora-theme-option.active .netora-theme-check {
+	opacity: 1;
+}
+
+html[data-theme="dark"] {
+	--netora-header-bg: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+	--netora-header-solid: #0f172a;
+
+	--netora-sidebar-bg: #0b1120;
+	--netora-sidebar-hover: #1e293b;
+	--netora-sidebar-active: #2563eb;
+	--netora-sidebar-text: #cbd5e1;
+	--netora-sidebar-muted: #94a3b8;
+
+	--netora-bg: #0b1120;
+	--netora-surface: #131c31;
+	--netora-surface-alt: #1a2640;
+	--netora-border: #24324d;
+	--netora-border-strong: #334669;
+
+	--netora-text: #e2e8f0;
+	--netora-text-muted: #94a3b8;
+	--netora-heading: #f8fafc;
+
+	--netora-primary: #3b82f6;
+	--netora-primary-hover: #2563eb;
+	--netora-accent: #38bdf8;
+
+	--netora-success: #22c55e;
+	--netora-success-bg: rgba(34, 197, 94, 0.18);
+	--netora-success-text: #4ade80;
+
+	--netora-warning: #f59e0b;
+	--netora-warning-bg: rgba(245, 158, 11, 0.18);
+	--netora-warning-text: #fbbf24;
+
+	--netora-danger: #ef4444;
+	--netora-danger-bg: rgba(239, 68, 68, 0.18);
+	--netora-danger-text: #f87171;
+
+	--netora-info: #0ea5e9;
+	--netora-info-bg: rgba(14, 165, 233, 0.2);
+	--netora-info-text: #38bdf8;
+
+	--netora-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+	--netora-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .alert-message.warning {
+	border-color: rgba(245, 158, 11, 0.45);
+	color: var(--netora-warning-text);
+}
+
+html[data-theme="dark"] .alert-message.error,
+html[data-theme="dark"] .alert-message.danger {
+	border-color: rgba(239, 68, 68, 0.45);
+	color: var(--netora-danger-text);
+}
+
+html[data-theme="dark"] .alert-message.success {
+	border-color: rgba(34, 197, 94, 0.45);
+	color: var(--netora-success-text);
+}
+
+html[data-theme="dark"] .ifacebox-head {
+	background-color: #1e293b;
+	color: #cbd5e1;
+}
+
+html[data-theme="dark"] .ifacebox-head.active {
+	background-color: rgba(37, 99, 235, 0.24);
+	border-bottom-color: rgba(59, 130, 246, 0.45);
+	color: #93c5fd;
+}
+
+html[data-theme="dark"] .cbi-progressbar {
+	background-color: #1e293b;
+	border-color: var(--netora-border-strong);
+}
+
+html[data-theme="dark"] .cbi-progressbar::before {
+	color: #f8fafc;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="dark"] body[data-page="admin-system-package-manager"] .cbi-progressbar::before,
+html[data-theme="dark"] body[data-page="admin-system-package"] .cbi-progressbar::before,
+html[data-theme="dark"] body[data-page="admin-system-opkg"] .cbi-progressbar::before,
+html[data-theme="dark"] .controls .cbi-progressbar::before,
+html[data-theme="dark"] .cbi-value-field .cbi-progressbar::before {
+	color: var(--netora-text) !important;
+	text-shadow: none !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .cbi-input-text,
+html[data-theme="dark"] .cbi-dropdown {
+	background-color: #0f172a;
+	color: var(--netora-text);
+	border-color: var(--netora-border-strong);
+}
+
+html[data-theme="dark"] .cbi-dropdown[open] > ul.dropdown {
+	background-color: var(--netora-surface);
+	border-color: var(--netora-border-strong);
+}
+
+html[data-theme="dark"] .cbi-dropdown[open] > ul.dropdown > li.focus {
+	background-color: rgba(59, 130, 246, 0.25);
+}
+
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .cbi-button {
+	background-color: #1e293b;
+	color: var(--netora-text);
+	border-color: var(--netora-border-strong);
+}
+
+html[data-theme="dark"] .btn:hover,
+html[data-theme="dark"] .cbi-button:hover {
+	background-color: #26354d;
+	border-color: #475569;
+}
+
+html[data-theme="dark"] .netora-port-card .cbi-tooltip {
+	background: #1e293b;
+	color: #f8fafc;
+	border-color: #334155;
+}
+
+html[data-theme="dark"] footer {
+	background-color: var(--netora-surface);
+	border-top-color: var(--netora-border);
+}
