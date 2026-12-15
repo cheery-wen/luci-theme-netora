@@ -250,8 +250,11 @@ jobs:
           if [ -z "$UCODE_BIN" ]; then
             if [ -f "$RUNNER_TEMP/openwrt-sdk/package/feeds/base/ucode/Makefile" ]; then
               UCODE_PKG_TARGET="package/feeds/base/ucode/host/compile"
+            elif [ -f "$RUNNER_TEMP/openwrt-sdk/package/utils/ucode/Makefile" ]; then
+              UCODE_PKG_TARGET="package/utils/ucode/host/compile"
             else
-              UCODE_PKG_TARGET="package/ucode/host/compile"
+              echo "Error: ucode package Makefile not found in OpenWrt SDK" >&2
+              exit 1
             fi
             make -C "$RUNNER_TEMP/openwrt-sdk" "$UCODE_PKG_TARGET" V=s -j"$(nproc)"
             UCODE_BIN="$(find_host_ucode)"
