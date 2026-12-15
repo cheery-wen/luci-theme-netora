@@ -13,6 +13,7 @@ return baseclass.extend({
 		this._openTooltipKey = null;
 		this._pendingNodes = new Set();
 		this._rafId = null;
+		this.initThemeSwitcher();
 
 		ui.menu.load().then((tree) => {
 			this.render(tree);
@@ -259,6 +260,96 @@ return baseclass.extend({
 				dispatchpath,
 				level + 1
 			);
+	},
+
+
+	initThemeSwitcher() {
+		const switcher = document.getElementById('netora-theme-switcher');
+		const btn = document.getElementById('netora-theme-btn');
+		const menu = document.getElementById('netora-theme-menu');
+
+		if (!switcher || !btn || !menu || this._themeSwitcherBound)
+			return;
+
+		this._themeSwitcherBound = true;
+		const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+		const applyTheme = (mode, persist) => {
+			const validMode = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'auto';
+			const isDark = validMode === 'dark' || (validMode === 'auto' && Boolean(mediaQuery && mediaQuery.matches));
+			const root = document.documentElement;
+
+			root.setAttribute('data-theme-mode', validMode);
+			root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+			root.style.colorScheme = isDark ? 'dark' : 'light';
+
+			const meta = document.getElementById('netora-theme-color');
+			if (meta)
+				meta.setAttribute('content', isDark ? '#0f172a' : '#1e40af');
+
+			menu.querySelectorAll('.netora-theme-option').forEach((opt) => {
+				const active = opt.getAttribute('data-mode') === validMode;
+				opt.classList.toggle('active', active);
+				opt.setAttribute('aria-checked', active ? 'true' : 'false');
+			});
+
+			if (persist) {
+				try {
+					localStorage.setItem('netora-theme-mode', validMode);
+				} catch (e) {}
+			}
+		};
+
+		const closeMenu = () => {
+			switcher.classList.remove('open');
+			btn.setAttribute('aria-expanded', 'false');
+		};
+
+		let savedMode = 'auto';
+		try {
+			savedMode = localStorage.getItem('netora-theme-mode') || 'auto';
+		} catch (e) {}
+		applyTheme(savedMode, false);
+
+		btn.addEventListener('click', (ev) => {
+			ev.stopPropagation();
+			const willOpen = !switcher.classList.contains('open');
+			switcher.classList.toggle('open', willOpen);
+			btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+		});
+
+		menu.addEventListener('click', (ev) => {
+			const option = ev.target.closest('.netora-theme-option');
+			if (!option)
+				return;
+
+			ev.stopPropagation();
+			applyTheme(option.getAttribute('data-mode'), true);
+			closeMenu();
+		});
+
+		document.addEventListener('click', (ev) => {
+			if (!switcher.contains(ev.target))
+				closeMenu();
+		});
+
+		document.addEventListener('keydown', (ev) => {
+			if (ev.key === 'Escape' && switcher.classList.contains('open')) {
+				closeMenu();
+				btn.focus();
+			}
+		});
+
+		if (mediaQuery) {
+			const onSystemChange = () => {
+				if (document.documentElement.getAttribute('data-theme-mode') === 'auto')
+					applyTheme('auto', false);
+			};
+			if (typeof mediaQuery.addEventListener === 'function')
+				mediaQuery.addEventListener('change', onSystemChange);
+			else if (typeof mediaQuery.addListener === 'function')
+				mediaQuery.addListener(onSystemChange);
+		}
 	},
 
 	initSidebar() {
