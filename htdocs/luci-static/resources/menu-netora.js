@@ -10,7 +10,6 @@
 
 return baseclass.extend({
 	__init__() {
-		this._openTooltipKey = null;
 		this._pendingNodes = new Set();
 		this._rafId = null;
 		this.initThemeSwitcher();
@@ -462,8 +461,6 @@ return baseclass.extend({
 				if (!exceptEl || !card.contains(exceptEl))
 					card.setAttribute('aria-expanded', 'false');
 			});
-			if (!exceptEl)
-				this._openTooltipKey = null;
 		};
 
 		if (!this._tooltipDocBound) {
@@ -626,12 +623,6 @@ return baseclass.extend({
 			wrapper.appendChild(table);
 		};
 
-		const getPortKey = (card) => {
-			const head = card.querySelector('.ifacebox-head');
-			const label = head ? head.textContent.trim() : '';
-			return label || card.getAttribute('data-port') || '';
-		};
-
 		/*
 		 * Bootstrap-style compact port card:
 		 * Keep TX/RX packet/byte stats tooltip on tap/hover while suppressing
@@ -664,20 +655,16 @@ return baseclass.extend({
 			if (!statsTooltipBox)
 				return;
 
-			const portKey = getPortKey(card);
-			const isOpen = Boolean(portKey && this._openTooltipKey === portKey);
-
 			card.setAttribute('tabindex', '0');
 			card.setAttribute('role', 'button');
-			card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-			statsTooltipBox.classList.toggle('netora-tooltip-open', isOpen);
+			card.setAttribute('aria-expanded', 'false');
+			statsTooltipBox.classList.remove('netora-tooltip-open');
 
 			const toggleDetails = () => {
 				const willOpen = !statsTooltipBox.classList.contains('netora-tooltip-open');
 				closeAllTooltips(willOpen ? statsTooltipBox : null);
 				statsTooltipBox.classList.toggle('netora-tooltip-open', willOpen);
 				card.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-				this._openTooltipKey = willOpen ? portKey : null;
 			};
 
 			card.addEventListener('click', (ev) => {
