@@ -19,11 +19,55 @@ jobs:
         run: |
           test -f Makefile
           grep -q 'include $(TOPDIR)/feeds/luci/luci.mk' Makefile
+          grep -q 'LUCI_MINIFY_CSS:=0' Makefile
           sh -n root/etc/uci-defaults/30_luci-theme-netora
-          python3 -m json.tool </dev/null >/dev/null 2>&1 || true
           if command -v node >/dev/null 2>&1; then
             node --check htdocs/luci-static/resources/menu-netora.js
           fi
+          python3 - << 'PYEOF'
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          errors = []
+
+          # Validate Ucode template delimiters
+          for ut in sorted(Path("ucode/template/themes/netora").glob("*.ut")):
+              txt = ut.read_text(encoding="utf-8")
+              if txt.count("{%") != txt.count("%}"):
+                  errors.append(f"Unbalanced {{%/%}} in {ut}")
+              if txt.count("{{") != txt.count("}}"):
+                  errors.append(f"Unbalanced {{{{/}}}} in {ut}")
+
+          # Validate CSS braces & icon/asset references
+          css = Path("htdocs/luci-static/netora/cascade.css").read_text(encoding="utf-8")
+          if css.count("{") != css.count("}"):
+              errors.append("Unbalanced braces in cascade.css")
+
+          sources = [
+              css,
+              Path("htdocs/luci-static/resources/menu-netora.js").read_text(encoding="utf-8"),
+              Path("ucode/template/themes/netora/header.ut").read_text(encoding="utf-8"),
+              Path("ucode/template/themes/netora/footer.ut").read_text(encoding="utf-8"),
+          ]
+          for src in sources:
+              for icon in re.findall(r'icons/([a-zA-Z0-9_.-]+\.svg)', src):
+                  if not Path(f"htdocs/luci-static/netora/icons/{icon}").is_file():
+                      errors.append(f"Missing referenced icon: {icon}")
+
+          for svg in sorted(Path("htdocs/luci-static/netora/icons").glob("*.svg")):
+              try:
+                  ET.parse(svg)
+              except ET.ParseError as exc:
+                  errors.append(f"Invalid SVG {svg}: {exc}")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          print("All pre-build static checks passed.")
+          PYEOF
 
       - name: Install build dependencies
         run: |
@@ -109,6 +153,33 @@ jobs:
             -exec cp -v {} "$GITHUB_WORKSPACE/output/" \;
 
           test -n "$(find "$GITHUB_WORKSPACE/output" -type f)"
+
+      - name: Verify built package contents
+        run: |
+          PKG_FILE="$(find "$GITHUB_WORKSPACE/output" -type f \( -name 'luci-theme-netora*.apk' -o -name 'luci-theme-netora*.ipk' \) | head -n1)"
+          test -n "$PKG_FILE"
+          EXTRACT_DIR="$RUNNER_TEMP/pkg-verify"
+          rm -rf "$EXTRACT_DIR"
+          mkdir -p "$EXTRACT_DIR"
+
+          case "$PKG_FILE" in
+            *.apk)
+              tar --ignore-zeros -xf "$PKG_FILE" -C "$EXTRACT_DIR" 2>/dev/null || tar -xf "$PKG_FILE" -C "$EXTRACT_DIR"
+              ;;
+            *.ipk)
+              ar -p "$PKG_FILE" "$(ar -t "$PKG_FILE" | grep '^data\.tar')" | tar -xf - -C "$EXTRACT_DIR"
+              ;;
+          esac
+
+          for rel in             "www/luci-static/netora/cascade.css"             "www/luci-static/netora/favicon.ico"             "www/luci-static/netora/icons/logo.svg"             "www/luci-static/resources/menu-netora.js"             "usr/share/ucode/luci/template/themes/netora/header.ut"             "usr/share/ucode/luci/template/themes/netora/footer.ut"             "etc/uci-defaults/30_luci-theme-netora"; do
+            test -f "$EXTRACT_DIR/$rel" || { echo "Missing in package: $rel" >&2; exit 1; }
+          done
+
+          grep -q 'selector(:has(\*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
+
+          if command -v node >/dev/null 2>&1; then
+            node --check "$EXTRACT_DIR/www/luci-static/resources/menu-netora.js"
+          fi
 
       - name: Upload compiled package
         uses: actions/upload-artifact@v7
