@@ -164,18 +164,78 @@ jobs:
 
           case "$PKG_FILE" in
             *.apk)
-              tar --ignore-zeros -xf "$PKG_FILE" -C "$EXTRACT_DIR" 2>/dev/null || tar -xf "$PKG_FILE" -C "$EXTRACT_DIR"
+              APK_BIN="$(command -v apk || find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name apk -executable 2>/dev/null | head -n1)"
+              if [ -n "$APK_BIN" ]; then
+                "$APK_BIN" extract --allow-untrusted --destination "$EXTRACT_DIR" "$PKG_FILE"
+              else
+                python3 - "$PKG_FILE" "$EXTRACT_DIR" << 'PYEOF'
+          import gzip, io, sys, tarfile
+          from pathlib import Path
+          data = Path(sys.argv[1]).read_bytes()
+          out = Path(sys.argv[2])
+          pos = 0
+          extracted = False
+          while True:
+              idx = data.find(b"\x1f\x8b\x08", pos)
+              if idx == -1:
+                  break
+              try:
+                  with gzip.GzipFile(fileobj=io.BytesIO(data[idx:])) as gz:
+                      raw = gz.read()
+                  with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
+                      names = tf.getnames()
+                      if any(n.lstrip("./").startswith("www/luci-static/netora") for n in names):
+                          tf.extractall(out)
+                          extracted = True
+                          break
+              except Exception:
+                  pass
+              pos = idx + 3
+          if not extracted:
+              sys.exit("Failed to extract APK data archive")
+          PYEOF
+              fi
               ;;
             *.ipk)
               ar -p "$PKG_FILE" "$(ar -t "$PKG_FILE" | grep '^data\.tar')" | tar -xf - -C "$EXTRACT_DIR"
               ;;
           esac
 
-          for rel in             "www/luci-static/netora/cascade.css"             "www/luci-static/netora/favicon.ico"             "www/luci-static/netora/icons/logo.svg"             "www/luci-static/resources/menu-netora.js"             "usr/share/ucode/luci/template/themes/netora/header.ut"             "usr/share/ucode/luci/template/themes/netora/footer.ut"             "etc/uci-defaults/30_luci-theme-netora"; do
+          for rel in \
+            "www/luci-static/netora/cascade.css" \
+            "www/luci-static/netora/favicon.ico" \
+            "www/luci-static/netora/icons/logo.svg" \
+            "www/luci-static/netora/icons/logo-mark.svg" \
+            "www/luci-static/netora/icons/menu.svg" \
+            "www/luci-static/netora/icons/spinner.svg" \
+            "www/luci-static/resources/menu-netora.js" \
+            "usr/share/ucode/luci/template/themes/netora/header.ut" \
+            "usr/share/ucode/luci/template/themes/netora/footer.ut" \
+            "etc/uci-defaults/30_luci-theme-netora"; do
             test -f "$EXTRACT_DIR/$rel" || { echo "Missing in package: $rel" >&2; exit 1; }
           done
 
-          grep -q 'selector(:has(\*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
+          # Verify @PKG_VERSION@ and @PKG_RELEASE@ placeholders were substituted
+          for ut in \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut" \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"; do
+            if grep -qE '@PKG_VERSION@|@PKG_RELEASE@' "$ut"; then
+              echo "Unsubstituted version placeholder in $ut" >&2
+              exit 1
+            fi
+          done
+          grep -qE 'cascade\.css\?v=[0-9]+\.[0-9]+\.[0-9]+-[0-9]+' "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+          grep -qE 'Netora v[0-9]+\.[0-9]+\.[0-9]+' "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+
+          # Verify Ucode template compilation if SDK host ucode is available
+          UCODE_BIN="$(command -v ucode || find "$RUNNER_TEMP/openwrt-sdk/staging_dir" -type f -name ucode -executable 2>/dev/null | head -n1)"
+          if [ -n "$UCODE_BIN" ]; then
+            "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+            "$UCODE_BIN" -T -c -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+          fi
+
+          # Verify modern CSS & compiled JS syntax
+          grep -qF 'selector(:has(*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
 
           if command -v node >/dev/null 2>&1; then
             node --check "$EXTRACT_DIR/www/luci-static/resources/menu-netora.js"
