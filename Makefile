@@ -12,7 +12,7 @@ LUCI_TITLE:=Netora Theme
 LUCI_DEPENDS:=+luci-base
 
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE NOTICE
@@ -106,6 +106,9 @@ define Build/Prepare/luci-theme-netora
 		$(PKG_BUILD_DIR)/ucode/template/themes/netora/header.ut \
 		$(PKG_BUILD_DIR)/ucode/template/themes/netora/footer.ut
 endef
+
+LUCI_MINIFY_CSS:=0
+CONFIG_LUCI_CSSTIDY:=
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
