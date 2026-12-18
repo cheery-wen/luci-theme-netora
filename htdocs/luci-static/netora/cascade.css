@@ -1192,8 +1192,8 @@ body[data-page="admin-system-opkg"] .cbi-progressbar::after,
 }
 
 .netora-port-card .ifacebox-body img[src*="/icons/port_"] {
-	width: 24px;
-	height: 24px;
+	width: 32px;
+	height: 32px;
 	object-fit: contain;
 }
 
@@ -1266,11 +1266,13 @@ body[data-page="admin-system-opkg"] .cbi-progressbar::after,
 .network-status-table .ifacebox {
 	width: 100%;
 	margin: 0;
+	overflow: visible;
 }
 
 .network-status-table .ifacebox-head {
 	justify-content: space-between;
 	text-align: left;
+	border-radius: calc(var(--netora-radius-md) - 1px) calc(var(--netora-radius-md) - 1px) 0 0;
 }
 
 .network-status-table .ifacebox-body {
