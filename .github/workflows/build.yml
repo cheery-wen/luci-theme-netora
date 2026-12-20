@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: OpenWrt 25.12.6 x86_64 SDK
+    name: OpenWrt 25.12.7 x86_64 SDK
     runs-on: ubuntu-24.04
 
     steps:
