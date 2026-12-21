@@ -108,13 +108,33 @@ jobs:
 
           test -s sha256sums
 
-          SDK_CHECKSUM="$(grep -F "  ${SDK_TAR}" sha256sums)"
-          test -n "$SDK_CHECKSUM"
+          SDK_CHECKSUM="$(awk -v file="$SDK_TAR" '
+            {
+              name = $2
+              sub(/^\*/, "", name)
+              sub(/^.*\//, "", name)
+
+              if (name == file) {
+                print $1
+                found = 1
+                exit
+              }
+            }
+            END {
+              if (!found)
+                exit 1
+            }
+          ' sha256sums)"
+
+          if ! printf '%s\n' "$SDK_CHECKSUM" | grep -Eq '^[[:xdigit:]]{64}$'; then
+            echo "Error: Invalid SDK SHA256 checksum for ${SDK_TAR}" >&2
+            exit 1
+          fi
 
           wget -q --tries=3 -O "$SDK_TAR" \
             "${SDK_BASE_URL}/${SDK_TAR}"
 
-          printf '%s\n' "$SDK_CHECKSUM" | sha256sum -c -
+          printf '%s  %s\n' "$SDK_CHECKSUM" "$SDK_TAR" | sha256sum -c -
 
       - name: Extract OpenWrt SDK
         run: |
