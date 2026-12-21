@@ -21,9 +21,11 @@ jobs:
           grep -q 'include $(TOPDIR)/feeds/luci/luci.mk' Makefile
           grep -q 'LUCI_MINIFY_CSS:=0' Makefile
           sh -n root/etc/uci-defaults/30_luci-theme-netora
+
           if command -v node >/dev/null 2>&1; then
             node --check htdocs/luci-static/resources/menu-netora.js
           fi
+
           python3 - << 'PYEOF'
           import re
           import sys
@@ -32,7 +34,6 @@ jobs:
 
           errors = []
 
-          # Validate Ucode template delimiters
           for ut in sorted(Path("ucode/template/themes/netora").glob("*.ut")):
               txt = ut.read_text(encoding="utf-8")
               if txt.count("{%") != txt.count("%}"):
@@ -40,7 +41,6 @@ jobs:
               if txt.count("{{") != txt.count("}}"):
                   errors.append(f"Unbalanced {{{{/}}}} in {ut}")
 
-          # Validate CSS braces & icon/asset references
           css = Path("htdocs/luci-static/netora/cascade.css").read_text(encoding="utf-8")
           if css.count("{") != css.count("}"):
               errors.append("Unbalanced braces in cascade.css")
@@ -51,6 +51,7 @@ jobs:
               Path("ucode/template/themes/netora/header.ut").read_text(encoding="utf-8"),
               Path("ucode/template/themes/netora/footer.ut").read_text(encoding="utf-8"),
           ]
+
           for src in sources:
               for icon in re.findall(r'icons/([a-zA-Z0-9_.-]+\.svg)', src):
                   if not Path(f"htdocs/luci-static/netora/icons/{icon}").is_file():
@@ -66,6 +67,7 @@ jobs:
               for e in errors:
                   print(f"ERROR: {e}", file=sys.stderr)
               sys.exit(1)
+
           print("All pre-build static checks passed.")
           PYEOF
 
@@ -93,18 +95,35 @@ jobs:
             wget \
             zstd
 
-      - name: Download OpenWrt SDK
+      - name: Download and verify OpenWrt SDK
         env:
-          SDK_URL: https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/openwrt-sdk-25.12.7-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
-          SDK_SHA256: 1864152619092e781fa36a401960c8e9ae42d6a364c44ee5f0b197ca5f3c0fcc
+          SDK_BASE_URL: https://downloads.openwrt.org/releases/25.12.7/targets/x86/64
         run: |
-          wget -O openwrt-sdk.tar.zst "$SDK_URL"
-          echo "$SDK_SHA256  openwrt-sdk.tar.zst" | sha256sum -c -
+          set -euo pipefail
+
+          SDK_TAR="openwrt-sdk-25.12.7-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst"
+
+          wget -q --tries=3 -O sha256sums \
+            "${SDK_BASE_URL}/sha256sums"
+
+          test -s sha256sums
+
+          SDK_CHECKSUM="$(grep -F "  ${SDK_TAR}" sha256sums)"
+          test -n "$SDK_CHECKSUM"
+
+          wget -q --tries=3 -O "$SDK_TAR" \
+            "${SDK_BASE_URL}/${SDK_TAR}"
+
+          printf '%s\n' "$SDK_CHECKSUM" | sha256sum -c -
 
       - name: Extract OpenWrt SDK
         run: |
+          set -euo pipefail
+
           mkdir -p "$RUNNER_TEMP/openwrt-sdk"
-          tar --zstd -xf openwrt-sdk.tar.zst \
+
+          tar --zstd -xf \
+            openwrt-sdk-25.12.7-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst \
             -C "$RUNNER_TEMP/openwrt-sdk" \
             --strip-components=1
 
@@ -117,6 +136,8 @@ jobs:
       - name: Prepare Netora package
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
+          set -euo pipefail
+
           mkdir -p package/luci-theme-netora
 
           git -C "$GITHUB_WORKSPACE" archive HEAD \
@@ -145,6 +166,8 @@ jobs:
       - name: Collect build packages
         working-directory: ${{ runner.temp }}/openwrt-sdk
         run: |
+          set -euo pipefail
+
           mkdir -p "$GITHUB_WORKSPACE/output"
 
           find bin/packages -type f \
@@ -156,8 +179,14 @@ jobs:
 
       - name: Verify built package contents
         run: |
-          PKG_FILE="$(find "$GITHUB_WORKSPACE/output" -type f \( -name 'luci-theme-netora*.apk' -o -name 'luci-theme-netora*.ipk' \) | head -n1)"
+          set -euo pipefail
+
+          PKG_FILE="$(find "$GITHUB_WORKSPACE/output" -type f \
+            \( -name 'luci-theme-netora*.apk' \
+            -o -name 'luci-theme-netora*.ipk' \) | head -n1)"
+
           test -n "$PKG_FILE"
+
           EXTRACT_DIR="$RUNNER_TEMP/pkg-verify"
           rm -rf "$EXTRACT_DIR"
           mkdir -p "$EXTRACT_DIR"
@@ -176,17 +205,21 @@ jobs:
                 done
                 return 1
               }
+
               APK_BIN="$(find_host_apk || true)"
+
               if [ -n "$APK_BIN" ]; then
                 "$APK_BIN" extract --allow-untrusted --destination "$EXTRACT_DIR" "$PKG_FILE"
               else
                 python3 - "$PKG_FILE" "$EXTRACT_DIR" << 'PYEOF'
           import gzip, io, sys, tarfile
           from pathlib import Path
+
           data = Path(sys.argv[1]).read_bytes()
           out = Path(sys.argv[2])
           pos = 0
           extracted = False
+
           while True:
               idx = data.find(b"\x1f\x8b\x08", pos)
               if idx == -1:
@@ -203,13 +236,15 @@ jobs:
               except Exception:
                   pass
               pos = idx + 3
+
           if not extracted:
               sys.exit("Failed to extract APK data archive")
           PYEOF
               fi
               ;;
             *.ipk)
-              ar -p "$PKG_FILE" "$(ar -t "$PKG_FILE" | grep '^data\.tar')" | tar -xf - -C "$EXTRACT_DIR"
+              ar -p "$PKG_FILE" "$(ar -t "$PKG_FILE" | grep '^data\.tar')" \
+                | tar -xf - -C "$EXTRACT_DIR"
               ;;
           esac
 
@@ -224,12 +259,15 @@ jobs:
             "usr/share/ucode/luci/template/themes/netora/header.ut" \
             "usr/share/ucode/luci/template/themes/netora/footer.ut" \
             "etc/uci-defaults/30_luci-theme-netora"; do
-            test -f "$EXTRACT_DIR/$rel" || { echo "Missing in package: $rel" >&2; exit 1; }
+            test -f "$EXTRACT_DIR/$rel" || {
+              echo "Missing in package: $rel" >&2
+              exit 1
+            }
           done
 
-          # Verify Makefile Build/Prepare version substitution hook executed with exact values
           PKG_VERSION="$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)"
           PKG_RELEASE="$(sed -n 's/^PKG_RELEASE:=//p' Makefile | head -n1)"
+
           test -n "$PKG_VERSION" && test -n "$PKG_RELEASE"
 
           for ut in \
@@ -240,11 +278,16 @@ jobs:
               exit 1
             fi
           done
-          grep -qF "cascade.css?v=${PKG_VERSION}-${PKG_RELEASE}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-          grep -qF "logo.svg?v=${PKG_VERSION}-${PKG_RELEASE}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-          grep -qF "Netora v${PKG_VERSION}" "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
-          # Mandatory host Ucode template compilation check (host binaries only, never skip or mask errors)
+          grep -qF "cascade.css?v=${PKG_VERSION}-${PKG_RELEASE}" \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+
+          grep -qF "logo.svg?v=${PKG_VERSION}-${PKG_RELEASE}" \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+
+          grep -qF "Netora v${PKG_VERSION}" \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+
           find_host_ucode() {
             local candidate
             for candidate in \
@@ -259,6 +302,7 @@ jobs:
           }
 
           UCODE_BIN="$(find_host_ucode || true)"
+
           if [ -z "$UCODE_BIN" ]; then
             if [ -f "$RUNNER_TEMP/openwrt-sdk/package/feeds/base/ucode/Makefile" ]; then
               UCODE_PKG_TARGET="package/feeds/base/ucode/host/compile"
@@ -268,7 +312,10 @@ jobs:
               echo "Error: ucode package Makefile not found in OpenWrt SDK" >&2
               exit 1
             fi
-            make -C "$RUNNER_TEMP/openwrt-sdk" "$UCODE_PKG_TARGET" V=s -j"$(nproc)"
+
+            make -C "$RUNNER_TEMP/openwrt-sdk" "$UCODE_PKG_TARGET" \
+              V=s -j"$(nproc)"
+
             UCODE_BIN="$(find_host_ucode)"
           fi
 
@@ -278,11 +325,15 @@ jobs:
           }
 
           LUCI_UT_CFLAGS="no-interp,dynlink=luci.core,dynlink=digest,dynlink=log,dynlink=nl80211,dynlink=resolv,dynlink=rtnl,dynlink=ubus,dynlink=uci,dynlink=uloop"
-          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
-          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
 
-          # Verify modern CSS & compiled JS syntax
-          grep -qF 'selector(:has(*))' "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
+          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/header.ut"
+
+          "$UCODE_BIN" -T, -s "-c${LUCI_UT_CFLAGS}" -o /dev/null \
+            "$EXTRACT_DIR/usr/share/ucode/luci/template/themes/netora/footer.ut"
+
+          grep -qF 'selector(:has(*))' \
+            "$EXTRACT_DIR/www/luci-static/netora/cascade.css"
 
           if command -v node >/dev/null 2>&1; then
             node --check "$EXTRACT_DIR/www/luci-static/resources/menu-netora.js"
@@ -302,7 +353,9 @@ jobs:
         run: |
           PKG_VERSION="$(sed -n 's/^PKG_VERSION:=//p' Makefile | head -n1)"
           PKG_RELEASE="$(sed -n 's/^PKG_RELEASE:=//p' Makefile | head -n1)"
+
           test -n "$PKG_VERSION" && test -n "$PKG_RELEASE"
+
           TAG_NAME="v${PKG_VERSION}-${PKG_RELEASE}"
 
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
