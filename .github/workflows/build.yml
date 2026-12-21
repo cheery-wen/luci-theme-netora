@@ -291,7 +291,7 @@ jobs:
       - name: Upload compiled package
         uses: actions/upload-artifact@v7
         with:
-          name: luci-theme-netora-openwrt-25.12.6-x86_64
+          name: luci-theme-netora-openwrt-25.12.7-x86_64
           path: output/*
           if-no-files-found: error
           retention-days: 30
