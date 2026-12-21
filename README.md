@@ -60,7 +60,7 @@
     make defconfig
     make package/luci-theme-netora/compile V=s
 
-也可以通过 GitHub Actions 手动触发 `.github/workflows/build.yml`，使用官方 OpenWrt 25.12.6 x86_64 SDK 编译，并产出 `luci-theme-netora-openwrt-25.12.7-x86_64` 构建产物。
+也可以通过 GitHub Actions 手动触发 `.github/workflows/build.yml`，使用官方 OpenWrt 25.12.7 x86_64 SDK 编译，并产出 `luci-theme-netora-openwrt-25.12.7-x86_64` 构建产物。
 
 ### 2. 安装与卸载回退
 
